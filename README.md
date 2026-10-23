@@ -1,0 +1,66 @@
+# reclaimed-timber-stiffness
+
+**How little do we need to know about each reclaimed timber piece to design with it?**
+
+MaCAD thesis, IAAC 2026–27 · Charles Abi Chahine · Tutor: Gabriella Rossi
+
+Reclaimed spruce battens differ piece by piece. Measuring each one fully (bending test, CT) is expensive; cheap measurements (a vibration test, photos) know less. This repo tests how much each measurement tells a simple design: single battens on two supports, checked against the serviceability limits (deflection, floor vibration) of three uses of rising demand, under Danish rules.
+
+Method: an **ablation study**. Start from the full data, replace it with what a cheaper measurement would know, run the same design check, and count how often the design wrongly accepts or rejects a piece.
+
+## Set-up
+
+```
+python -m venv .venv
+.venv\Scripts\activate                 (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+python -I -X utf8 scripts/download_data.py --fields
+```
+
+Open the notebooks in VS Code or `jupyter notebook` with the `.venv` kernel. Run scripts from the repo root, notebooks from `notebooks/`.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| `notebooks/` | One notebook per stage, numbered |
+| `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `e1.py` (E1 feasibility and the design check) |
+| `data/` | Raw data, not in git (see `data/README.md`) |
+| `csv/` | Tables the code writes |
+| `results/` | Short markdown summaries |
+| `plots/` | Figures, one subfolder per topic |
+
+## Notebooks
+
+| # | Notebook | Does |
+|---|---|---|
+| 00 | `00_DataLoading` | All measurements → one row per piece (`csv/pieces.csv`) |
+| 01 | `01_FeatureInspection` | Distributions, correlations, all 53 stiffness profiles, unevenness, on edge vs flatwise |
+| 04 | `04_Ablation` | Each measurement predicts stiffness (leave-one-out) → design check → wrongly accepted / rejected, bootstrap ranges |
+
+02 (E1 as a notebook) and 03 (E2 prediction) are still scripts or to come.
+
+## Order to run
+
+1. `python scripts/download_data.py --fields`
+2. `python scripts/extract_profiles.py`
+3. `python scripts/e1.py`
+4. `notebooks/00_DataLoading` → `01_FeatureInspection` → `04_Ablation`
+
+## Runs compared
+
+| Run | Method | Status |
+|---|---|---|
+| Floor | Class value (C24) / batch mean | done |
+| 1 | Vibration (+ moisture) | done |
+| 2 | Photos → knot map (approximated from the CT faces) | in progress |
+| 3 | Vibration + photos | to come |
+| 4 | CT stiffness profile | done as one number; as a profile to come |
+| Truth | Bending test | reference |
+
+## Data and credit
+
+All measurements come from:
+
+- Huber J.A.J., Svilans T., Kauniste M., Vonk N.H., Broman O., Tuhkanen E., Wuyts W., Just A., Tamke M., Ramsgaard Thomsen M. (2026). Comparative evaluation of non-destructive and CT-derived indicators for stiffness assessment of reclaimed Norway spruce timber. *Eur J Wood Wood Prod* 84:81. https://doi.org/10.1007/s00107-026-02433-1
+- Dataset: https://doi.org/10.5281/zenodo.17682667 (CC BY 4.0). The tables in `csv/` are derived from it.

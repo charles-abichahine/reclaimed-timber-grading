@@ -1,0 +1,3 @@
+model,R² minus linear (median),beats linear on R² (share of resamples),fewer wrongly accepted than linear (share)
+forest,-0.0346132677369384,0.3615,0.21
+XGBoost,0.026767412742249086,0.624,0.379

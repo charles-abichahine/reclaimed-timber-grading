@@ -8,6 +8,14 @@ Reclaimed spruce battens differ piece by piece. Measuring each one fully (bendin
 
 Method: an **ablation study**. Start from the full data, replace it with what a cheaper measurement would know, run the same design check, and count how often the design wrongly accepts or rejects a piece.
 
+## Methods diagram
+
+![Methods diagram](diagrams/methods.svg)
+
+Dashed boxes = stages (tool in small text) · rectangles = processes · parallelograms = data · dashed arrows = loops back · grey dashed = to come. Style after Rossi & Nicholas (2018), *Re/Learning the Wheel*, ACADIA, Fig. 8.
+
+To update: edit `diagrams/methods.mmd`, then `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js; writes `methods.png/.svg` and a wide `methods_landscape.png/.svg`).
+
 ## Set-up
 
 ```
@@ -24,7 +32,8 @@ Open the notebooks in VS Code or `jupyter notebook` with the `.venv` kernel. Run
 | Folder | What |
 |---|---|
 | `notebooks/` | One notebook per stage, numbered |
-| `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photos approximated from the CT → knot share), `e1.py` (E1 feasibility and the design check) |
+| `diagrams/` | Methods diagram: `methods.mmd` (source) → `.png` / `.svg` |
+| `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photos approximated from the CT → knot share), `e1.py` (E1 feasibility and the design check), `export_diagrams.py` (diagram → png/svg) |
 | `data/` | Raw data, not in git (see `data/README.md`) |
 | `csv/` | Tables the code writes |
 | `results/` | Short markdown summaries |
@@ -37,7 +46,7 @@ Open the notebooks in VS Code or `jupyter notebook` with the `.venv` kernel. Run
 | 00 | `00_DataLoading` | All measurements → one row per piece (`csv/pieces.csv`) |
 | 01 | `01_FeatureInspection` | Distributions, correlations, all 53 stiffness profiles, unevenness, on edge vs flatwise |
 | 02 | `02_KnotMap` | Photos approximated from the CT: what they look like, checks against visual grades and CT soft spots |
-| 04 | `04_Ablation` | Each measurement predicts stiffness (leave-one-out) → design check → wrongly accepted / rejected, bootstrap ranges |
+| 04 | `04_Ablation` | Each measurement predicts stiffness (leave-one-out; linear, random forest, XGBoost) → design check → wrongly accepted / rejected, bootstrap ranges, paired model comparison |
 
 E1 is a script (`scripts/e1.py`); 03 (E2 prediction) is to come.
 

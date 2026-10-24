@@ -46,17 +46,17 @@ Open the notebooks in VS Code or `jupyter notebook` with the `.venv` kernel. Run
 | 00 | `00_DataLoading` | All measurements → one row per piece (`csv/pieces.csv`) |
 | 01 | `01_FeatureInspection` | Distributions, correlations, all 53 stiffness profiles, unevenness, on edge vs flatwise |
 | 02 | `02_KnotMap` | Photos approximated from the CT: what they look like, checks against visual grades and CT soft spots |
+| 03 | `03_E1_Feasibility` | E1: every use and span with measured stiffness; where stiffness decides; the three spans chosen (1.5 · 1.8 · 2.1 m) → `csv/e1_cases.csv` |
 | 04 | `04_Ablation` | Each measurement predicts stiffness (leave-one-out; linear, random forest, XGBoost) → design check → wrongly accepted / rejected, bootstrap ranges, paired model comparison |
 
-E1 is a script (`scripts/e1.py`); 03 (E2 prediction) is to come.
+E2 (prediction per measurement) is inside `04_Ablation`.
 
 ## Order to run
 
 1. `python scripts/download_data.py --fields`
 2. `python scripts/extract_profiles.py`
 3. `python scripts/knot_map.py`
-4. `python scripts/e1.py`
-5. `notebooks/00_DataLoading` → `01_FeatureInspection` → `02_KnotMap` → `04_Ablation`
+4. `notebooks/00_DataLoading` → `01_FeatureInspection` → `02_KnotMap` → `03_E1_Feasibility` → `04_Ablation`
 
 ## Runs compared
 

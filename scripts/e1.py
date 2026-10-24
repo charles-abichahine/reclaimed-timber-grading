@@ -68,14 +68,19 @@ def utilisation(c, p, L, f):
     return u.max(axis=1), u.idxmax(axis=1)
 
 
-def main():
-    p = pieces()
+def fits(p, span):
+    """Pieces long enough for a span [m], with BEARING on each support."""
+    return p[p.L >= span * 1000 + 2 * BEARING * 1000 - 1e-6]
+
+
+def table(p):
+    """Pass rates for every case and span, with measured stiffness and ±15 %."""
     names = {0: "variable load at once", 1: "own weight long term", 2: "vibration"}
     rows = []
     for c in CASES:
         for span in SPANS:
             L = span * 1000
-            fit = p[p.L >= L + 2 * BEARING * 1000 - 1e-6]
+            fit = fits(p, span)
             row = dict(case=c["name"], span_m=span, n_fit=len(fit))
             for label, f in FACTORS.items():
                 if len(fit) == 0:
@@ -87,7 +92,12 @@ def main():
                     row["median_util"] = u.median()
                     row["governs"] = names[gov.mode().iloc[0]]
             rows.append(row)
-    r = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def main():
+    p = pieces()
+    r = table(p)
     r.to_csv(ROOT / "csv" / "e1_results.csv", index=False)
 
     with open(ROOT / "results" / "e1_results.md", "w", encoding="utf-8") as fh:

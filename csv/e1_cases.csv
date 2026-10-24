@@ -1,0 +1,10 @@
+case,span,span_m,n_fit,pass_measured,pass_-15%,pass_+15%,governs,stiffness decides
+Shed,short,1.5,53,1.0,1.0,1.0,variable load at once,False
+Shed,medium,1.8,53,1.0,1.0,1.0,variable load at once,False
+Shed,long,2.1,24,0.9583333333333334,0.8333333333333334,1.0,variable load at once,True
+House roof,short,1.5,53,1.0,1.0,1.0,own weight long term,False
+House roof,medium,1.8,53,0.7924528301886793,0.6037735849056604,0.9056603773584906,own weight long term,True
+House roof,long,2.1,24,0.0,0.0,0.25,own weight long term,False
+Light floor,short,1.5,53,0.9622641509433962,0.8490566037735849,1.0,vibration,True
+Light floor,medium,1.8,53,0.24528301886792453,0.018867924528301886,0.6037735849056604,vibration,True
+Light floor,long,2.1,24,0.0,0.0,0.0,vibration,False

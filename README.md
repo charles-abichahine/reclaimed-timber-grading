@@ -64,8 +64,8 @@ E2 (prediction per measurement) is inside `04_Ablation`.
 |---|---|---|
 | Floor | Class value (C24) / batch mean | done |
 | 1 | Vibration (+ moisture) | done |
-| 2 | Photos → knot map (approximated from the CT faces) | knot map built; to add to the ablation |
-| 3 | Vibration + photos | to come |
+| 2 | Photos → knot map (approximated from the CT faces) | done as one number |
+| 3 | Vibration + photos | done as one number; as a cheap profile to come |
 | 4 | CT stiffness profile | done as one number; as a profile to come |
 | Truth | Bending test | reference |
 

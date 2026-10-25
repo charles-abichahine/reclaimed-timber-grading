@@ -10,11 +10,11 @@ Method: an **ablation study**. Start from the full data, replace it with what a 
 
 ## Methods diagram
 
-![Methods diagram](diagrams/methods.svg)
+![Methods diagram](diagrams/methods.png)
 
-Dashed boxes = stages (tool in small text) · rectangles = processes · parallelograms = data · dashed arrows = loops back · grey dashed = to come. Style after Rossi & Nicholas (2018), *Re/Learning the Wheel*, ACADIA, Fig. 8.
+Numbered grey boxes = stages (tool in small text) · rectangles = processes · slanted boxes = data · methods coloured by data shape (grey batch, blue one number, orange map, purple profile, green truth) · dashed = to come · dotted arrows = loops back. The top row continues in the bottom row. Structure after Rossi & Nicholas (2018), *Re/Learning the Wheel*, ACADIA, Fig. 8.
 
-To update: edit `diagrams/methods.mmd`, then `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js; writes `methods.png/.svg` and a wide `methods_landscape.png/.svg`).
+To update: edit `diagrams/methods.mmd`, then `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js; writes `methods_wide.png/.svg` in one row and `methods.png` in two rows).
 
 ## Set-up
 
@@ -32,7 +32,7 @@ Open the notebooks in VS Code or `jupyter notebook` with the `.venv` kernel. Run
 | Folder | What |
 |---|---|
 | `notebooks/` | One notebook per stage, numbered |
-| `diagrams/` | Methods diagram: `methods.mmd` (source) → `.png` / `.svg` |
+| `diagrams/` | Methods diagram: `methods.mmd` (source) → `methods.png` (two rows), `methods_wide.png/.svg` (one row); `methods_short.mmd` → `methods_short.png/.svg` (main steps, runs as parallel lanes); legend drawn under the png files |
 | `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photos approximated from the CT → knot share), `e1.py` (E1 feasibility and the design check), `export_diagrams.py` (diagram → png/svg) |
 | `data/` | Raw data, not in git (see `data/README.md`) |
 | `csv/` | Tables the code writes |

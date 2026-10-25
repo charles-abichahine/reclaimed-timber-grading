@@ -6,13 +6,13 @@ config:
     nodePlacementStrategy: NETWORK_SIMPLEX
 ---
 %% Methods diagram · how little do we need to know about each reclaimed timber piece?
-%% Style after Rossi & Nicholas 2018 (ACADIA), Fig. 8: dashed boxes = stages (tool in small text),
-%% rectangles = processes, parallelograms = data, dashed arrows = loops back.
-%% Solid outline = done · dashed outline = to come.
-%% Export: python -I -X utf8 scripts/export_diagrams.py  (also writes a landscape copy, flowchart LR)
-flowchart TB
+%% Numbered grey boxes = stages (tool in small text) · rectangles = processes · slanted boxes = data
+%% Measurement methods coloured by data shape: grey batch · blue one number · orange map · purple profile · green truth
+%% Dashed = to come · dotted arrows = loops back
+%% Export: python -I -X utf8 scripts/export_diagrams.py  (writes methods_wide one row, and methods two rows stacked)
+flowchart LR
 
-  subgraph DATA["<small>python · scripts</small><br/>DATASET"]
+  subgraph DATA["1 · DATASET<br/><small>python · scripts</small>"]
     direction TB
     zen[/"Huber et al. 2026<br/>Zenodo 17682667"/]
     get["download<br/>md5 check"]
@@ -29,7 +29,7 @@ flowchart TB
     sec --> rows --> pcs
   end
 
-  subgraph MEAS["<small>notebooks 00–02</small><br/>MEASUREMENT"]
+  subgraph MEAS["2 · MEASUREMENT<br/><small>notebooks 00–02</small>"]
     direction TB
     m0[/"class value C24<br/>or batch mean"/]
     m1[/"vibration + moisture"/]
@@ -38,7 +38,7 @@ flowchart TB
     m4[/"CT stiffness profile"/]
   end
 
-  subgraph PRED["<small>scikit-learn · E2</small><br/>PREDICTION"]
+  subgraph PRED["3 · PREDICTION<br/><small>scikit-learn · E2</small>"]
     direction TB
     fit["fit on the other 52 pieces<br/>linear · trees"]
     ep[/"predicted stiffness<br/>number · profile · range"/]
@@ -46,7 +46,7 @@ flowchart TB
   end
 
 
-  subgraph DES["<small>python · e1.py · E1 · E3</small><br/>DESIGN"]
+  subgraph DES["4 · DESIGN<br/><small>e1.py · E1 · E3</small>"]
     direction TB
     case[/"load + span<br/>shed · roof · floor · Denmark"/]
     chk["check each piece<br/>deflection · floor vibration"]
@@ -55,7 +55,7 @@ flowchart TB
     case --> chk --> pf
   end
 
-  subgraph EVAL["<small>notebook 04 · ablation</small><br/>EVALUATION"]
+  subgraph EVAL["5 · EVALUATION<br/><small>notebook 04 · ablation</small>"]
     direction TB
     truth[/"bending test<br/>= truth"/]
     cmp["compare"]
@@ -76,18 +76,28 @@ flowchart TB
   res -.-> e4 -.-> zen
   res -.-> e5 -.-> chk
 
-  classDef proc fill:#ffffff,stroke:#333333,color:#a5352b,stroke-width:1px
-  classDef data fill:#ffffff,stroke:#333333,color:#222222,stroke-width:1px
-  classDef todo fill:#ffffff,stroke:#999999,color:#888888,stroke-width:1px,stroke-dasharray:4 3
-  classDef tododata fill:#ffffff,stroke:#999999,color:#888888,stroke-width:1px,stroke-dasharray:4 3
+  classDef proc fill:#ffffff,stroke:#595959,color:#1a1a1a,stroke-width:1px
+  classDef data fill:#ffffff,stroke:#595959,color:#434339,stroke-width:1px
+  classDef todo fill:#ffffff,stroke:#b0b0b0,color:#8a8a7e,stroke-width:1px,stroke-dasharray:4 3
+  classDef batch fill:#f7f7f7,stroke:#b0b0b0,color:#434339,stroke-width:1px
+  classDef number fill:#f0f5fd,stroke:#659df2,color:#305bab,stroke-width:1px
+  classDef map fill:#fff5ed,stroke:#fe9f4d,color:#9b4a08,stroke-width:1px
+  classDef profile fill:#f4f2fd,stroke:#8f7fee,color:#6631d7,stroke-width:1px
+  classDef profiletodo fill:#ffffff,stroke:#8f7fee,color:#6631d7,stroke-width:1px,stroke-dasharray:4 3
+  classDef truth fill:#eaf9ef,stroke:#2dc75c,color:#067429,stroke-width:1px
 
   class get,prof,knot,rows,fit,chk,cmp proc
-  class zen,raw,sec,pcs,m0,m1,m2,m4,ep,case,pf,truth,res data
+  class zen,raw,sec,pcs,ep,case,pf,res data
+  class m0 batch
+  class m1 number
+  class m2 map
+  class m4 profile
+  class m3 profiletodo
+  class truth truth
   class stock,demo,e4,e5 todo
-  class m3 tododata
 
-  style DATA fill:#ffffff,stroke:#c9a9a6,stroke-dasharray:6 4,color:#a5352b
-  style MEAS fill:#ffffff,stroke:#c9a9a6,stroke-dasharray:6 4,color:#a5352b
-  style PRED fill:#ffffff,stroke:#bbbbbb,stroke-dasharray:6 4,color:#777777
-  style DES fill:#ffffff,stroke:#c9a9a6,stroke-dasharray:6 4,color:#a5352b
-  style EVAL fill:#ffffff,stroke:#bbbbbb,stroke-dasharray:6 4,color:#333333
+  style DATA fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style MEAS fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style PRED fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style DES fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style EVAL fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a

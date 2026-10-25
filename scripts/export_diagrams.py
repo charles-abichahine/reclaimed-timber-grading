@@ -1,6 +1,8 @@
-"""Export every diagrams/*.mmd to .png and .svg next to it, plus a landscape copy (_landscape).
+"""Export diagrams/methods.mmd as a wide one-row image and as a two-row image for 16:9 boards.
 
 Run:  python -I -X utf8 scripts/export_diagrams.py      (from the repo root; needs Node.js)
+Writes diagrams/methods_wide.png and .svg (one row, for wide boards) and diagrams/methods.png (the same
+diagram cut at its quietest gap and stacked in two rows, for slides and the README).
 Uses Mermaid CLI (pinned below) through npx, with the Chrome or Edge already installed, so no browser
 is downloaded. Set CHROME=<path to chrome.exe> if yours is somewhere else.
 """
@@ -10,6 +12,13 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.image as mpimg
+import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon, Rectangle
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                    # repo root
@@ -22,6 +31,20 @@ BROWSERS = [
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
 ]
+GAP = 60                              # px of white between the two rows
+# Legend drawn under the diagram: (shape, fill, stroke, dashed, label), colours as in methods.mmd
+LEGEND = [
+    ("rect", "#f7f7f7", "#e7e7e7", False, "stage"),
+    ("rect", "#ffffff", "#595959", False, "process"),
+    ("para", "#ffffff", "#595959", False, "data"),
+    ("para", "#f7f7f7", "#b0b0b0", False, "batch value"),
+    ("para", "#f0f5fd", "#659df2", False, "one number"),
+    ("para", "#fff5ed", "#fe9f4d", False, "map"),
+    ("para", "#f4f2fd", "#8f7fee", False, "profile"),
+    ("para", "#eaf9ef", "#2dc75c", False, "bending test"),
+    ("rect", "#ffffff", "#b0b0b0", True, "dashed = to come"),
+    ("loop", None, "#595959", True, "dotted arrow = loops back"),
+]
 
 
 def browser():
@@ -31,25 +54,73 @@ def browser():
     raise SystemExit("No Chrome or Edge found: set CHROME=<path>")
 
 
-def main():
+def render(src, out, width, pup, extra=()):
     npx = shutil.which("npx") or shutil.which("npx.cmd")
     if not npx:
         raise SystemExit("npx not found: install Node.js")
-    env = {**os.environ, "PUPPETEER_SKIP_DOWNLOAD": "true"}
+    subprocess.run([npx, "-y", MMDC, "-i", str(src), "-o", str(out), "-b", "white", "-w", width,
+                    "-c", str(DIAGRAMS / "mermaid.config.json"), "-p", str(pup), *extra],
+                   check=True, env={**os.environ, "PUPPETEER_SKIP_DOWNLOAD": "true"})
+    print("  wrote", out.relative_to(ROOT))
+
+
+def stack(wide, out):
+    """Cut the wide image where the fewest lines cross (middle third) and stack the halves."""
+    a = mpimg.imread(wide)[..., :3]
+    ink = (a < 0.9).any(axis=2).sum(axis=0)
+    w = a.shape[1]
+    lo, hi = w // 3, 2 * w // 3
+    cut = lo + int(np.argmin(np.convolve(ink, np.ones(40), "same")[lo:hi]))
+    left, right = a[:, :cut], a[:, cut:]
+    width = max(left.shape[1], right.shape[1])
+    pad = lambda img: np.pad(img, ((0, 0), (0, width - img.shape[1]), (0, 0)), constant_values=1.0)
+    gap = np.ones((GAP, width, 3))
+    mpimg.imsave(out, np.vstack([pad(left), gap, pad(right)]))
+    print("  wrote", out.relative_to(ROOT), f"(cut at x={cut})")
+
+
+def add_legend(png, height=110, font=17):
+    """Draw LEGEND as one strip under the image (same width), at the scale of the diagram text."""
+    a = mpimg.imread(png)[..., :3]
+    w = a.shape[1]
+    fig = plt.figure(figsize=(w / 100, height / 100), dpi=100)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, height)
+    ax.axis("off")
+    r = fig.canvas.get_renderer()
+    x, y, bw, bh = 60, height / 2, 64, 32
+    for shape, fill, stroke, dashed, label in LEGEND:
+        ls = (0, (4, 3)) if dashed else "-"
+        if shape == "rect":
+            ax.add_patch(Rectangle((x, y - bh / 2), bw, bh, fc=fill, ec=stroke, lw=2, ls=ls))
+        elif shape == "para":
+            ax.add_patch(Polygon([(x + 10, y + bh / 2), (x + bw, y + bh / 2), (x + bw - 10, y - bh / 2),
+                                  (x, y - bh / 2)], fc=fill, ec=stroke, lw=2))
+        else:
+            ax.annotate("", (x + bw, y), (x, y), arrowprops=dict(arrowstyle="-|>", color=stroke, lw=2, ls=":"))
+        t = ax.text(x + bw + 14, y, label, va="center", fontsize=font, family="Arial", color="#434339")
+        x = t.get_window_extent(renderer=r).x1 + 55
+    fig.canvas.draw()
+    strip = np.asarray(fig.canvas.buffer_rgba())[..., :3] / 255.0
+    plt.close(fig)
+    mpimg.imsave(png, np.vstack([a, np.ones((20, w, 3)), strip]))
+    print("  legend under", png.relative_to(ROOT), "" if x < w else f"(too wide: {int(x)} > {w} px)")
+
+
+def main():
     with tempfile.TemporaryDirectory() as tmp:
         pup = Path(tmp) / "puppeteer.json"
         pup.write_text(json.dumps({"executablePath": browser()}), encoding="utf-8")
-        for mmd in sorted(DIAGRAMS.glob("*.mmd")):
-            # same source, turned left-to-right, for wide formats (board, slide strip)
-            wide = Path(tmp) / f"{mmd.stem}_landscape.mmd"
-            wide.write_text(mmd.read_text(encoding="utf-8").replace("flowchart TB", "flowchart LR", 1), encoding="utf-8")
-            for src, stem, width in ((mmd, mmd.stem, "800"), (wide, f"{mmd.stem}_landscape", "2400")):
-                for ext, extra in ((".svg", []), (".png", ["-s", "3"])):
-                    out = DIAGRAMS / f"{stem}{ext}"
-                    subprocess.run([npx, "-y", MMDC, "-i", str(src), "-o", str(out), "-b", "white",
-                                    "-w", width, "-c", str(DIAGRAMS / "mermaid.config.json"), "-p", str(pup), *extra],
-                                   check=True, env=env)
-                    print("  wrote", out.relative_to(ROOT))
+        src = DIAGRAMS / "methods.mmd"
+        render(src, DIAGRAMS / "methods_wide.svg", "2400", pup)
+        render(src, DIAGRAMS / "methods_wide.png", "2400", pup, ["-s", "3"])
+        stack(DIAGRAMS / "methods_wide.png", DIAGRAMS / "methods.png")
+        short = DIAGRAMS / "methods_short.mmd"
+        render(short, DIAGRAMS / "methods_short.svg", "1600", pup)
+        render(short, DIAGRAMS / "methods_short.png", "1600", pup, ["-s", "3"])
+        add_legend(DIAGRAMS / "methods.png")
+        add_legend(DIAGRAMS / "methods_short.png")
 
 
 if __name__ == "__main__":

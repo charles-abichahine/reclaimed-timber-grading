@@ -1,0 +1,94 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: true
+    nodePlacementStrategy: NETWORK_SIMPLEX
+    considerModelOrder: NODES_AND_EDGES
+    forceNodeModelOrder: true
+---
+%% Methods diagram, short version · main steps only (full version: methods.mmd)
+%% Five runs side by side (the ablation); one leave-one-out fit per run, drawn as one box
+%% The bending test is used twice: as the target of every fit, and as the truth when scoring
+%% The serviceability limit works backwards: it sets how accurate the stiffness must be
+%% Runs are declared 4 → 0 so ELK draws them 0 → 4 from the top
+%% Legend is drawn below the image by scripts/export_diagrams.py
+flowchart LR
+
+  subgraph DATA["1 · DATASET<br/><small>CT scanning · profile extraction</small>"]
+    direction TB
+    zen[/"Huber et al. 2026<br/>Zenodo 17682667"/]
+    prof["CT profiles<br/>trim ends"]
+    knot["knot map<br/>outer 2 mm of each face"]
+    pcs[/"53 pieces<br/>one row each"/]
+    truth[/"bending test"/]
+    zen --> prof --> pcs
+    zen --> knot --> pcs
+    zen --> truth
+  end
+
+  subgraph MEAS["2 · FIVE RUNS<br/><small>ablation · one set of measurements per run</small>"]
+    direction TB
+    m4[/"4 · CT stiffness profile"/]
+    m3[/"3 · vibration + photo"/]
+    m2[/"2 · photo → knot share"/]
+    m1[/"1 · vibration + moisture"/]
+    m0[/"0 · class value C24<br/>or batch mean"/]
+  end
+
+  subgraph PRED["3 · PREDICTION<br/><small>supervised regression</small>"]
+    fit["one model per run<br/>leave one out<br/>linear regression<br/>random forest · XGBoost"]
+  end
+
+  subgraph DES["4 · DESIGN<br/><small>serviceability check · Eurocode 5, Danish annex</small>"]
+    direction TB
+    case[/"serviceability limit<br/>span/400 · floor span/600"/]
+    chk["check each piece<br/>3 spans · each run"]
+    pf[/"pass / fail per piece"/]
+    case --> chk --> pf
+  end
+
+  subgraph EVAL["5 · EVALUATION<br/><small>error rates against the bending test</small>"]
+    direction TB
+    cmp["compare runs"]
+    res[/"wrongly accepted<br/>wrongly rejected"/]
+    cmp --> res
+  end
+
+  pcs --> m4 & m3 & m2 & m1 & m0
+  m4 & m3 & m2 & m1 & m0 --> fit
+  truth -->|"target"| fit
+  fit -->|"5 predictions"| chk
+  pf --> cmp
+  truth -->|"truth"| cmp
+
+  case -.->|"how accurate must it be?"| MEAS
+  res -.->|"photo as a profile"| MEAS
+  res -.-> e5["sensitivity<br/>load sharing"] -.-> chk
+  res -.-> e4["other stocks<br/>does the ranking hold?"]
+
+  classDef proc fill:#ffffff,stroke:#595959,color:#1a1a1a,stroke-width:1px
+  classDef data fill:#ffffff,stroke:#595959,color:#434339,stroke-width:1px
+  classDef todo fill:#ffffff,stroke:#b0b0b0,color:#8a8a7e,stroke-width:1px,stroke-dasharray:4 3
+  classDef batch fill:#f7f7f7,stroke:#b0b0b0,color:#434339,stroke-width:1px
+  classDef number fill:#f0f5fd,stroke:#659df2,color:#305bab,stroke-width:1px
+  classDef map fill:#fff5ed,stroke:#fe9f4d,color:#9b4a08,stroke-width:1px
+  classDef profile fill:#f4f2fd,stroke:#8f7fee,color:#6631d7,stroke-width:1px
+  classDef profiletodo fill:#ffffff,stroke:#8f7fee,color:#6631d7,stroke-width:1px,stroke-dasharray:4 3
+  classDef truth fill:#eaf9ef,stroke:#2dc75c,color:#067429,stroke-width:1px
+
+  class prof,knot,fit,chk,cmp proc
+  class zen,pcs,case,pf,res data
+  class m0 batch
+  class m1 number
+  class m2 map
+  class m4 profile
+  class m3 profiletodo
+  class truth truth
+  class e4,e5 todo
+
+  style DATA fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style MEAS fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style PRED fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style DES fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style EVAL fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a

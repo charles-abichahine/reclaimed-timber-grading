@@ -1,0 +1,123 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: true
+    nodePlacementStrategy: NETWORK_SIMPLEX
+    considerModelOrder: NODES_AND_EDGES
+    forceNodeModelOrder: true
+---
+%% Methods diagram · paired benchmark of non-destructive indicators, organised as cyclical parallel exploration
+%% (02-proposal/session-04/method-combined.md, 4 Nov) · "ablation" only for run 1 → run 3
+%% How much of the expensive CT can cheap measurements recover, and is that information about the timber?
+%% Green stage = ready in Huber's dataset · amber stage = processed in this thesis · grey stages = the experiment
+%% Runs coloured by data shape: grey batch · blue one number · orange map · purple profile · green measured truth
+%% 9 Nov: terms as on the sheets (batten, grades, over-/under-graded, leave-one-batten-out, linear only)
+%% Dashed = to come · dotted arrows = loops back or to come
+%% 9 Nov: design check no longer parked; stage 7 shows how members of graded zones are checked (FE in Alpaca, paper vs real)
+%% Earlier versions (design check, bending test as the only truth): diagrams/archive/
+%% ICON:<name> = diagrams/icons/<name>.svg, ICON:<a>+<b> = icons side by side; put in as one image by the export script
+%% Export: python -I -X utf8 scripts/export_diagrams.py
+flowchart LR
+
+  subgraph READY["1 · READY<br/><small>Huber et al. 2026 · Zenodo 17682667</small>"]
+    direction TB
+    bend[/"ICON:bend<br/>bending test<br/>3 zones per batten"/]
+    vib[/"ICON:vib+drop+scale<br/>vibration · moisture · density<br/>one value per batten"/]
+    ctv[/"ICON:ct<br/>CT scan<br/>3D density, 0.5 mm"/]
+    ctp[/"ICON:profile<br/>CT stiffness profile<br/>every 10 mm"/]
+    ctv --> ctp
+  end
+
+  subgraph PROC["2 · PROCESSED<br/><small>this thesis · python scripts</small>"]
+    direction TB
+    trim["ICON:zones<br/>trim profiles<br/>find the 3 zones on the CT"]
+    knot["ICON:camera+knots<br/>photo, feature engineered<br/>from the CT faces<br/>knot map → knot share"]
+    rows[/"ICON:rows<br/>one row per zone<br/>159 zones · 53 battens"/]
+    trim --> rows
+    knot --> rows
+  end
+
+  subgraph RUNS["3 · RUNS<br/><small>paired benchmark · one set of measurements per run</small>"]
+    direction TB
+    m4[/"ICON:ct<br/><small>profile → zone</small><br/>4 · CT<br/>(against the bending test only)"/]
+    md[/"ICON:scale<br/><small>one number</small><br/>density · weighing"/]
+    m3[/"ICON:vib+camera<br/><small>number + map</small><br/>3 · vibration + photo"/]
+    m2[/"ICON:camera<br/><small>map</small><br/>2 · photo → knot share"/]
+    m1[/"ICON:vib+drop<br/><small>one number</small><br/>1 · vibration + moisture"/]
+    m0[/"ICON:batch<br/><small>batch value</small><br/>0 · class value C24<br/>or batch mean"/]
+  end
+
+  subgraph PRED["4 · PREDICTION<br/><small>supervised regression</small>"]
+    fit["ICON:model<br/>one model per run and target<br/>leave-one-batten-out<br/>linear regression"]
+  end
+
+  subgraph TGT["5 · TWO TARGETS<br/><small>on the same 159 zones</small>"]
+    direction TB
+    tct[/"ICON:profile<br/>CT stiffness per zone<br/>research question"/]
+    tb[/"ICON:bend<br/>bending test per zone<br/>check: real information?"/]
+  end
+
+  subgraph EVAL["6 · EVALUATION<br/><small>per target</small>"]
+    direction TB
+    tiers["ICON:tiers<br/>three grades<br/>reject · C14 (shed) · C24 (floor)<br/><small>EN 338 mean stiffness</small>"]
+    res[/"ICON:scores<br/>R² · right grade<br/>over-graded · under-graded"/]
+    tiers --> res
+  end
+
+  ctp --> trim
+  ctv --> knot
+  bend --> rows
+  vib --> rows
+  rows --> m0 & m1 & m2 & m3 & md & m4
+  m0 & m1 & m2 & m3 & md & m4 --> fit
+  rows --> tct & tb
+  tct & tb -->|"target"| fit
+  fit -->|"predictions"| tiers
+  tct & tb -->|"truth"| tiers
+
+  subgraph DES["7 · DESIGN CHECK<br/><small>to come · session 06</small>"]
+    direction TB
+    mem["ICON:zones<br/>members of graded zones<br/><small>member type still open<br/>shed or light floor</small>"]
+    fe["FE in Alpaca<br/>one stiffness per zone"]
+    dr[/"ICON:bend<br/>with the bending-test stiffness<br/>passes in reality?"/]
+    dp[/"ICON:vib<br/>with the predicted stiffness<br/>passes on paper?"/]
+    sc[/"ICON:scores<br/>members that pass on paper<br/>but fail in reality<br/><small>deflection limit · building regulations</small>"/]
+    mem --> fe
+    fe --> dp & dr
+    dp & dr --> sc
+  end
+
+  res -.->|"photo as a profile"| RUNS
+  res -.-> e4["other stocks<br/>does the ranking hold?"]
+  res -.->|"graded zones"| mem
+
+  classDef proc fill:#ffffff,stroke:#595959,color:#1a1a1a,stroke-width:1px
+  classDef data fill:#ffffff,stroke:#595959,color:#434339,stroke-width:1px
+  classDef todo fill:#ffffff,stroke:#b0b0b0,color:#8a8a7e,stroke-width:1px,stroke-dasharray:4 3
+  classDef batch fill:#f7f7f7,stroke:#b0b0b0,color:#434339,stroke-width:1px
+  classDef number fill:#f0f5fd,stroke:#659df2,color:#305bab,stroke-width:1px
+  classDef map fill:#fff5ed,stroke:#fe9f4d,color:#9b4a08,stroke-width:1px
+  classDef profile fill:#f4f2fd,stroke:#8f7fee,color:#6631d7,stroke-width:1px
+  classDef truth fill:#eaf9ef,stroke:#2dc75c,color:#067429,stroke-width:1px
+
+  class trim,knot,fit,tiers proc
+  class bend,vib,ctv,ctp,rows,res data
+  class m0 batch
+  class m1,md number
+  class m2,m3 map
+  class m4,tct profile
+  class tb truth
+  class e4 todo
+  class mem,fe proc
+  class dp number
+  class dr truth
+  class sc data
+
+  style READY fill:#eaf3de,stroke:#c0dd97,color:#27500a
+  style PROC fill:#faeeda,stroke:#fac775,color:#633806
+  style RUNS fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style PRED fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style TGT fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style EVAL fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style DES fill:#ffffff,stroke:#8a8a7e,color:#1a1a1a,stroke-dasharray:6 4

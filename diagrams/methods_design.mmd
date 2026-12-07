@@ -1,0 +1,125 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: true
+    nodePlacementStrategy: NETWORK_SIMPLEX
+    considerModelOrder: NODES_AND_EDGES
+    forceNodeModelOrder: true
+---
+%% Methods diagram with the design check · 30 Nov (methods_one_target.mmd is the 23 Nov version, part 7 still to come)
+%% Every measurement predicts the same 159 zones and is scored against one target: the bending test (notebooks 12–17)
+%% 1 DATA = Huber et al. 2026 as given (green) · 2 PROCESSED = this thesis (amber) · 3–7 = the experiments (grey)
+%% Each box names its algorithm, software and notebook. Colour only for the target (green).
+%% The CT scan measures density; its stiffness is Huber's model (Eq. 3, 9–14). Only the bending test measures stiffness.
+%% ICON:<name> = diagrams/icons/<name>.svg, ICON:<a>+<b> = icons side by side; put in by the export script
+%% Export: 02-proposal/session-07/make_methods_diagram.py (img/methods_full.png)
+flowchart LR
+
+  subgraph READY["1 · DATA · Huber et al. 2026<br/><small>Zenodo 10.5281/zenodo.17682667 · 53 valid battens</small>"]
+    direction TB
+    bend[/"ICON:bend<br/>bending test · EN 408<br/>four-point, flatwise, 3 zones<br/><small>stiffness measured</small>"/]
+    vib[/"ICON:vib+drop+scale<br/>vibration · moisture · weighing<br/>one value per batten<br/><small>stiffness estimated by the grader</small>"/]
+    ctv[/"ICON:ct<br/>CT scan · 0.5 mm<br/><small>density measured</small>"/]
+    ctm["ICON:profile<br/>Huber's CT model<br/>C = (ρ/ρ₀)² · κ · C₀ → E = EI / I<br/><small>stiffness every 10 mm · estimated</small>"]
+    ctv --> ctm
+  end
+
+  subgraph PROC["2 · PROCESSED · this thesis<br/><small>Python · pandas, h5py, scipy</small>"]
+    direction TB
+    place["ICON:zones<br/>place Huber's 3 zones on the CT profile<br/><small>equals his zone means</small>"]
+    knot["ICON:camera+knots<br/>photo knot map from the CT faces<br/><small>outer 2 mm · spots 1.3× denser than their row<br/>10 % of spots dropped · 02_KnotMap</small>"]
+    rows[/"ICON:rows<br/>zone table · csv/zones.csv<br/>159 zones<br/><small>per-batten values copied to its 3 zones<br/>00_DataLoading</small>"/]
+    place --> rows
+    knot --> rows
+  end
+
+  subgraph RUNS["3 · MEASUREMENTS<br/><small>one per run · cheapest first</small>"]
+    direction TB
+    %% ELK draws this column in its own order (m2, m0, m3, m4, md, m1, m1b from the top), so the labels are
+    %% placed on the ids in that order to read cheapest first, top to bottom.
+    m0[/"ICON:scale<br/>weighing<br/><small>density</small>"/]
+    md[/"ICON:vib+drop<br/>vibration + moisture<br/><small>E_vibration, MC_vibration</small>"/]
+    m2[/"ICON:batch<br/>no test<br/><small>C24 stamp · batch mean</small>"/]
+    m1[/"ICON:vib+camera<br/>vibration + moisture + photo"/]
+    m1b[/"ICON:ct<br/>CT scan<br/><small>E_CT_flat · the most expensive</small>"/]
+    m3[/"ICON:camera<br/>photo<br/><small>knot_share_mean</small>"/]
+    m4[/"ICON:vib<br/>vibration<br/><small>E_vibration</small>"/]
+  end
+
+  subgraph MOD["4 · MODEL<br/><small>scikit-learn · 13_Benchmark</small>"]
+    direction TB
+    lin["ICON:model<br/>linear regression<br/><small>inputs standardised · one per run<br/>measurement → stiffness of the zone</small>"]
+  end
+
+  subgraph VAL["5 · VALIDATION<br/><small>13_Benchmark</small>"]
+    direction TB
+    lobo["leave-one-batten-out<br/><small>53 folds · the 3 zones of a batten<br/>are never split</small>"]
+  end
+
+  subgraph TGT["TARGET<br/><small>every run predicts it · 12_Target</small>"]
+    direction TB
+    tb[/"ICON:bend<br/>bending test per zone<br/><small>E_bending · the stiffness, measured</small>"/]
+  end
+
+  subgraph EVAL["6 · EVALUATION<br/><small>against the bending test</small>"]
+    direction TB
+    scores[/"ICON:scores<br/>R² · RMSE<br/><small>13_Benchmark</small>"/]
+    grades["ICON:tiers<br/>grades · EN 338 mean E<br/>reject &lt; 7 GPa · C14 · C24 ≥ 11 GPa<br/><small>right · too high · too low · 14_Grades</small>"]
+    moist["moisture<br/><small>why the moisture reading helps · 15_Moisture</small>"]
+    scores --> grades
+  end
+
+  subgraph DES["7 · DESIGN CHECK<br/><small>deflection limit · building regulations</small>"]
+    direction TB
+    beam["each batten as a beam, span 1.8 m<br/>shed for C14 · floor for C24<br/><small>on paper, then with its real stiffness · 18_DesignCheck</small>"]
+    bld["one shed · one floor<br/>500 placements of the battens<br/><small>OpenSees from Python · 19_Shed</small>"]
+    out[/"unsafe · safe, right use · safe, under-used"/]
+    chk["check of the calculation<br/><small>OpenSees · Alpaca4d</small>"]
+    beam --> bld
+    bld --> out
+  end
+
+  %% invisible links: keep the reading order inside each column
+  %% (input sets left to ELK: a chain here lays them out in a row)
+  grades ~~~ moist
+  out ~~~ chk
+
+  ctm --> place
+  ctv --> knot
+  bend --> rows
+  vib --> rows
+  rows --> RUNS
+  rows --> TGT
+  RUNS --> MOD
+  TGT -->|"target"| MOD
+  MOD --> VAL
+  VAL -->|"predictions"| EVAL
+  TGT -->|"truth"| EVAL
+  EVAL -->|"grade per batten"| DES
+
+  classDef proc fill:#ffffff,stroke:#595959,color:#1a1a1a,stroke-width:1px
+  classDef data fill:#ffffff,stroke:#595959,color:#434339,stroke-width:1px
+  classDef model fill:#ffffff,stroke:#595959,color:#1a1a1a,stroke-width:1px
+  classDef todo fill:#ffffff,stroke:#b0b0b0,color:#8a8a7e,stroke-width:1px,stroke-dasharray:4 3
+  classDef batch fill:#f7f7f7,stroke:#b0b0b0,color:#434339,stroke-width:1px
+  classDef number fill:#f0f5fd,stroke:#659df2,color:#305bab,stroke-width:1px
+  classDef map fill:#fff5ed,stroke:#fe9f4d,color:#9b4a08,stroke-width:1px
+  classDef profile fill:#f4f2fd,stroke:#8f7fee,color:#6631d7,stroke-width:1px
+  classDef truth fill:#eaf9ef,stroke:#2dc75c,color:#067429,stroke-width:1px
+
+  class place,knot,grades,moist,ctm proc
+  class lin,lobo model
+  class bend,tb truth
+  class vib,ctv,rows,scores,m0,md,m2,m1,m1b,m3,m4 data
+  class beam,bld,chk proc
+  class out data
+
+  style READY fill:#eaf3de,stroke:#c0dd97,color:#27500a
+  style PROC fill:#faeeda,stroke:#fac775,color:#633806
+  style RUNS fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style MOD fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style VAL fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style TGT fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style EVAL fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a
+  style DES fill:#f7f7f7,stroke:#e7e7e7,color:#1a1a1a

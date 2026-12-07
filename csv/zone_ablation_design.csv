@@ -1,0 +1,89 @@
+case,run,rule,pieces,wrongly_accepted,wrongly_rejected
+Shed 2.1 m,Floor · C24 class value,weakest,24,0.125,0.0
+Shed 2.1 m,Floor · C24 class value,mean,24,0.125,0.0
+Shed 2.1 m,Floor · batch mean,weakest,24,0.125,0.0
+Shed 2.1 m,Floor · batch mean,mean,24,0.125,0.0
+Shed 2.1 m,Run 1 · vibration,weakest,24,0.125,0.0
+Shed 2.1 m,Run 1 · vibration,mean,24,0.125,0.0
+Shed 2.1 m,Run 1 · vibration + moisture,weakest,24,0.08333333333333333,0.0
+Shed 2.1 m,Run 1 · vibration + moisture,mean,24,0.08333333333333333,0.0
+Shed 2.1 m,Run 2 · photo (knot share),weakest,24,0.08333333333333333,0.0
+Shed 2.1 m,Run 2 · photo (knot share),mean,24,0.125,0.0
+Shed 2.1 m,Run 3 · vibration + moisture + photo,weakest,24,0.08333333333333333,0.0
+Shed 2.1 m,Run 3 · vibration + moisture + photo,mean,24,0.08333333333333333,0.0
+Shed 2.1 m,Run 4 · CT (zone),weakest,24,0.125,0.0
+Shed 2.1 m,Run 4 · CT (zone),mean,24,0.125,0.0
+Shed 2.1 m,Run 1 · vibration + moisture · forest,weakest,24,0.125,0.041666666666666664
+Shed 2.1 m,Run 1 · vibration + moisture · forest,mean,24,0.125,0.041666666666666664
+Shed 2.1 m,Run 4 · CT (zone) · forest,weakest,24,0.125,0.0
+Shed 2.1 m,Run 4 · CT (zone) · forest,mean,24,0.125,0.0
+Shed 2.1 m,Run 1 · vibration + moisture · XGBoost,weakest,24,0.125,0.041666666666666664
+Shed 2.1 m,Run 1 · vibration + moisture · XGBoost,mean,24,0.125,0.041666666666666664
+Shed 2.1 m,Run 4 · CT (zone) · XGBoost,weakest,24,0.125,0.041666666666666664
+Shed 2.1 m,Run 4 · CT (zone) · XGBoost,mean,24,0.125,0.0
+House roof 1.8 m,Floor · C24 class value,weakest,53,0.3018867924528302,0.0
+House roof 1.8 m,Floor · C24 class value,mean,53,0.3018867924528302,0.0
+House roof 1.8 m,Floor · batch mean,weakest,53,0.3018867924528302,0.0
+House roof 1.8 m,Floor · batch mean,mean,53,0.3018867924528302,0.0
+House roof 1.8 m,Run 1 · vibration,weakest,53,0.24528301886792453,0.0
+House roof 1.8 m,Run 1 · vibration,mean,53,0.24528301886792453,0.0
+House roof 1.8 m,Run 1 · vibration + moisture,weakest,53,0.16981132075471697,0.0
+House roof 1.8 m,Run 1 · vibration + moisture,mean,53,0.16981132075471697,0.0
+House roof 1.8 m,Run 2 · photo (knot share),weakest,53,0.2641509433962264,0.03773584905660377
+House roof 1.8 m,Run 2 · photo (knot share),mean,53,0.2641509433962264,0.0
+House roof 1.8 m,Run 3 · vibration + moisture + photo,weakest,53,0.16981132075471697,0.0
+House roof 1.8 m,Run 3 · vibration + moisture + photo,mean,53,0.16981132075471697,0.0
+House roof 1.8 m,Run 4 · CT (zone),weakest,53,0.2641509433962264,0.03773584905660377
+House roof 1.8 m,Run 4 · CT (zone),mean,53,0.2641509433962264,0.018867924528301886
+House roof 1.8 m,Run 1 · vibration + moisture · forest,weakest,53,0.1320754716981132,0.018867924528301886
+House roof 1.8 m,Run 1 · vibration + moisture · forest,mean,53,0.1320754716981132,0.018867924528301886
+House roof 1.8 m,Run 4 · CT (zone) · forest,weakest,53,0.22641509433962265,0.05660377358490566
+House roof 1.8 m,Run 4 · CT (zone) · forest,mean,53,0.22641509433962265,0.0
+House roof 1.8 m,Run 1 · vibration + moisture · XGBoost,weakest,53,0.11320754716981132,0.018867924528301886
+House roof 1.8 m,Run 1 · vibration + moisture · XGBoost,mean,53,0.11320754716981132,0.018867924528301886
+House roof 1.8 m,Run 4 · CT (zone) · XGBoost,weakest,53,0.22641509433962265,0.05660377358490566
+House roof 1.8 m,Run 4 · CT (zone) · XGBoost,mean,53,0.2830188679245283,0.0
+Light floor 1.5 m,Floor · C24 class value,weakest,53,0.07547169811320754,0.0
+Light floor 1.5 m,Floor · C24 class value,mean,53,0.07547169811320754,0.0
+Light floor 1.5 m,Floor · batch mean,weakest,53,0.07547169811320754,0.0
+Light floor 1.5 m,Floor · batch mean,mean,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 1 · vibration,weakest,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 1 · vibration,mean,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 1 · vibration + moisture,weakest,53,0.05660377358490566,0.0
+Light floor 1.5 m,Run 1 · vibration + moisture,mean,53,0.05660377358490566,0.0
+Light floor 1.5 m,Run 2 · photo (knot share),weakest,53,0.05660377358490566,0.0
+Light floor 1.5 m,Run 2 · photo (knot share),mean,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 3 · vibration + moisture + photo,weakest,53,0.05660377358490566,0.0
+Light floor 1.5 m,Run 3 · vibration + moisture + photo,mean,53,0.05660377358490566,0.0
+Light floor 1.5 m,Run 4 · CT (zone),weakest,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 4 · CT (zone),mean,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 1 · vibration + moisture · forest,weakest,53,0.07547169811320754,0.018867924528301886
+Light floor 1.5 m,Run 1 · vibration + moisture · forest,mean,53,0.07547169811320754,0.018867924528301886
+Light floor 1.5 m,Run 4 · CT (zone) · forest,weakest,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 4 · CT (zone) · forest,mean,53,0.07547169811320754,0.0
+Light floor 1.5 m,Run 1 · vibration + moisture · XGBoost,weakest,53,0.07547169811320754,0.03773584905660377
+Light floor 1.5 m,Run 1 · vibration + moisture · XGBoost,mean,53,0.07547169811320754,0.03773584905660377
+Light floor 1.5 m,Run 4 · CT (zone) · XGBoost,weakest,53,0.07547169811320754,0.018867924528301886
+Light floor 1.5 m,Run 4 · CT (zone) · XGBoost,mean,53,0.07547169811320754,0.018867924528301886
+Light floor 1.8 m,Floor · C24 class value,weakest,53,0.11320754716981132,0.1320754716981132
+Light floor 1.8 m,Floor · C24 class value,mean,53,0.11320754716981132,0.1320754716981132
+Light floor 1.8 m,Floor · batch mean,weakest,53,0.0,0.16981132075471697
+Light floor 1.8 m,Floor · batch mean,mean,53,0.0,0.16981132075471697
+Light floor 1.8 m,Run 1 · vibration,weakest,53,0.11320754716981132,0.1320754716981132
+Light floor 1.8 m,Run 1 · vibration,mean,53,0.11320754716981132,0.1320754716981132
+Light floor 1.8 m,Run 1 · vibration + moisture,weakest,53,0.1509433962264151,0.07547169811320754
+Light floor 1.8 m,Run 1 · vibration + moisture,mean,53,0.1509433962264151,0.07547169811320754
+Light floor 1.8 m,Run 2 · photo (knot share),weakest,53,0.018867924528301886,0.16981132075471697
+Light floor 1.8 m,Run 2 · photo (knot share),mean,53,0.018867924528301886,0.16981132075471697
+Light floor 1.8 m,Run 3 · vibration + moisture + photo,weakest,53,0.1509433962264151,0.07547169811320754
+Light floor 1.8 m,Run 3 · vibration + moisture + photo,mean,53,0.1509433962264151,0.07547169811320754
+Light floor 1.8 m,Run 4 · CT (zone),weakest,53,0.05660377358490566,0.1509433962264151
+Light floor 1.8 m,Run 4 · CT (zone),mean,53,0.09433962264150944,0.11320754716981132
+Light floor 1.8 m,Run 1 · vibration + moisture · forest,weakest,53,0.20754716981132076,0.09433962264150944
+Light floor 1.8 m,Run 1 · vibration + moisture · forest,mean,53,0.20754716981132076,0.09433962264150944
+Light floor 1.8 m,Run 4 · CT (zone) · forest,weakest,53,0.11320754716981132,0.1509433962264151
+Light floor 1.8 m,Run 4 · CT (zone) · forest,mean,53,0.16981132075471697,0.1320754716981132
+Light floor 1.8 m,Run 1 · vibration + moisture · XGBoost,weakest,53,0.1320754716981132,0.07547169811320754
+Light floor 1.8 m,Run 1 · vibration + moisture · XGBoost,mean,53,0.1320754716981132,0.07547169811320754
+Light floor 1.8 m,Run 4 · CT (zone) · XGBoost,weakest,53,0.11320754716981132,0.1509433962264151
+Light floor 1.8 m,Run 4 · CT (zone) · XGBoost,mean,53,0.1509433962264151,0.1320754716981132

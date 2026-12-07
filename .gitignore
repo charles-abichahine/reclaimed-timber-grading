@@ -13,3 +13,7 @@ data/*
 Thumbs.db
 desktop.ini
 .vscode/
+
+# Grasshopper: local automation and solver output (contain local paths)
+grasshopper/_automation/
+grasshopper/AlpacaResults/

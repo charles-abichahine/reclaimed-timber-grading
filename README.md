@@ -11,6 +11,12 @@ Reclaimed structural timber carries the grade it was given at the sawmill, and t
 
 The one target is the bending test (`E_bending`), the only measured stiffness. The CT scan is one of the measurements.
 
+## Methods diagram
+
+![Methods diagram](diagrams/methods_design.png)
+
+Green = data as given by Huber et al. (2026) · amber = processed in this thesis · grey = the experiments. Rectangles are processes, slanted boxes are data. Source: `diagrams/methods_design.mmd`.
+
 ## Results
 
 | | C24 grading (no test) | Vibration + moisture |
@@ -83,7 +89,7 @@ Each file has a note panel saying what it is, the inputs in panels, and a panel 
 | `grasshopper/10_shed_stamp_alpaca.gh` | The typical shed, C24 grading |
 | `grasshopper/10_shed_vibration_moisture_alpaca.gh` | The typical shed, vibration + moisture |
 
-Expected values come from the same models solved in OpenSees: `csv/design_check_alpaca4d.csv`, `csv/shed_check_alpaca4d.csv`. Pictures from Rhino: `plots/design/09_alpaca_*.png` and `plots/design/10_alpaca_*.png`. Earlier versions of the files are in `grasshopper/archive/`.
+Expected values come from the same models solved in OpenSees: `csv/design_check_alpaca4d.csv`, `csv/shed_check_alpaca4d.csv`. Pictures from Rhino: `plots/design/09_alpaca_*.png` and `plots/design/10_alpaca_*.png`.
 
 ## Layout
 
@@ -92,7 +98,7 @@ Expected values come from the same models solved in OpenSees: `csv/design_check_
 | `notebooks/` | One notebook per question, numbered 00 to 10 |
 | `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photo knot map from the CT faces), `opensees_check.py`, `shed_check.py`, `floor_bay_trial.py` (OpenSees models), `measurement_panel.py` (what each measurement gives, drawn for one batten → `plots/measurements/`), `draw_icons.py` and `export_diagrams.py` (diagrams) |
 | `grasshopper/` | Alpaca4d models of the design check |
-| `diagrams/` | Methods diagrams as Mermaid sources. `methods_design.mmd` is the current one (with the design check); `methods.mmd` and `methods_one_target.mmd` are earlier stages, and `rounds.mmd` the rounds of the experiment up to November. Export: `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js) |
+| `diagrams/` | Methods diagrams as Mermaid sources. `methods_design.mmd` → `methods_design.png` is the current one (with the design check); `methods_one_target` and `methods` are the two earlier stages, and `rounds` the rounds of the experiment up to November. Export all: `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js) |
 | `data/` | Raw data, not in git (see `data/README.md`) |
 | `csv/` | Tables the code writes |
 | `results/` | Short markdown summaries |
@@ -100,7 +106,7 @@ Expected values come from the same models solved in OpenSees: `csv/design_check_
 
 ## Earlier work
 
-The exploration that led here (two targets, whole-batten ablation, sections, rounds 2 and 3; the old notebooks 01 and 03 to 10) was removed from the working tree in December 2026. It is in the history under the tag `exploration-archive`. One finding from it is still used: with two inputs and 53 battens a straight line does as well as random forest or XGBoost, which `08_Checks` repeats on the current set-up. The notebooks were renumbered at the same time: the former `02`, `11` to `19` are now `01` to `10`.
+The exploration that led here (two targets, whole-batten ablation, sections, rounds 2 and 3; the old notebooks 01 and 03 to 10) was removed from the working tree in December 2026, with the earlier Grasshopper files and diagram versions. It is in the history under the tag `exploration-archive`. One finding from it is still used: with two inputs and 53 battens a straight line does as well as random forest or XGBoost, which `08_Checks` repeats on the current set-up. The notebooks were renumbered at the same time: the former `02`, `11` to `19` are now `01` to `10`.
 
 ## Data and credit
 

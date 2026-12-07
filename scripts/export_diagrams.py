@@ -1,7 +1,11 @@
-"""Export diagrams/methods.mmd as a wide one-row image and as a two-row image for 16:9 boards,
-and diagrams/rounds.mmd (Gantt chart of the experiment rounds) as rounds.png / rounds.svg.
+"""Export the diagrams of diagrams/ as images.
 
-4 Nov: the combined method, with an icon per box (diagrams/icons/, ICON:<name> or ICON:<a>+<b> in the .mmd) (the earlier full and short versions are in diagrams/archive/) and the rounds.
+methods_design.mmd      the current methods diagram, with the design check -> methods_design.png (one row + legend)
+methods_one_target.mmd  the stage before it (23 Nov, one target)           -> methods_one_target.png
+methods.mmd             the two-target stage (21 Nov)                      -> methods_wide.png/.svg, methods_line.png, methods.png
+rounds.mmd              Gantt chart of the experiment rounds               -> rounds.png / rounds.svg
+
+Every box has an icon (diagrams/icons/, ICON:<name> or ICON:<a>+<b> in the .mmd).
 
 Run:  python -I -X utf8 scripts/export_diagrams.py      (from the repo root; needs Node.js)
 Writes diagrams/methods_wide.png and .svg (one row, for wide boards), methods_line.png (one row + legend) and diagrams/methods.png (the same
@@ -52,6 +56,15 @@ LEGEND = [
     ("para", "#eaf9ef", "#2dc75c", False, "measured truth"),
     ("rect", "#ffffff", "#b0b0b0", True, "dashed = to come"),
     ("loop", None, "#595959", True, "dotted arrow = loops back or to come"),
+]
+# Legend under methods_design.png and methods_one_target.png
+DESIGN_LEGEND = [
+    ("rect", "#eaf3de", "#c0dd97", False, "data (Huber et al. 2026)"),
+    ("rect", "#faeeda", "#fac775", False, "processed (this thesis)"),
+    ("rect", "#f7f7f7", "#e7e7e7", False, "experiments (this thesis)"),
+    ("rect", "#ffffff", "#595959", False, "process"),
+    ("para", "#ffffff", "#595959", False, "data"),
+    ("para", "#eaf9ef", "#2dc75c", False, "the target: stiffness measured by the bending test"),
 ]
 # Legend under rounds.png (the Gantt chart of the rounds), colours as in rounds.mmd
 ROUNDS_LEGEND = [
@@ -148,6 +161,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         pup = Path(tmp) / "puppeteer.json"
         pup.write_text(json.dumps({"executablePath": browser()}), encoding="utf-8")
+        for name in ["methods_design", "methods_one_target"]:      # one row + legend
+            render(with_icons(DIAGRAMS / f"{name}.mmd", tmp), DIAGRAMS / f"{name}.png", "2400", pup, ["-s", "3"])
+            add_legend(DIAGRAMS / f"{name}.png", DESIGN_LEGEND)
         src = with_icons(DIAGRAMS / "methods.mmd", tmp)
         render(src, DIAGRAMS / "methods_wide.svg", "2400", pup)
         render(src, DIAGRAMS / "methods_wide.png", "2400", pup, ["-s", "3"])

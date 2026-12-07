@@ -1,4 +1,0 @@
-against vibration + moisture (linear),R² difference (median),better R² (share of resamples),fewer wrongly accepted (share)
-random forest (same inputs),-0.0346132677369384,0.3615,0.21
-XGBoost (same inputs),0.026767412742249086,0.624,0.379
-+ photo (run 3),-0.01987460177299938,0.0,0.0

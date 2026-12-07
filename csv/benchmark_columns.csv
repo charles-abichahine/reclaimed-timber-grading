@@ -6,6 +6,6 @@ density,Huber · TNO_density,batten,kg/m³,measurement · weighing
 knot_share_mean,this thesis · knot map from the CT faces,zone,share,measurement · photo
 E_vibration,Huber · TNO_MoE,batten,N/mm²,measurement · vibration grader
 MC_vibration,Huber · TNO_MC,batten,%,measurement · moisture meter
-f0,Huber · TNO_f0,batten,Hz,"vibration, first frequency (15_Moisture)"
-L,Huber,batten,mm,length (15_Moisture)
+f0,Huber · TNO_f0,batten,Hz,"vibration, first frequency (06_Moisture)"
+L,Huber,batten,mm,length (06_Moisture)
 E_CT_flat,"Huber · CM_E_EI_z, zone mean",zone,N/mm²,measurement · CT scan + Huber's model

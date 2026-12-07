@@ -1,4 +1,4 @@
-"""Trial: a floor bay of 6 battens tied by floor boards, in OpenSees. Does load sharing change who is unsafe?
+"""Trial: a floor bay of 6 battens tied by floor boards, in OpenSees. Does load sharing change who is over the limit?
 
 Run:  python -I -X utf8 scripts/floor_bay_trial.py . 300      (from the repo root, in the .venv; 300 = floors per way)
 Six battens at 0.60 m, span 1.8 m, drawn at random from the battens each way of grading sends to the floor,
@@ -17,7 +17,7 @@ zones = pd.read_csv(ROOT / "csv" / "zones.csv"); zones = zones[zones.valid].drop
 beams = pd.read_csv(ROOT / "csv" / "design_check_beams.csv").set_index("ID")
 
 def element_E(z):
-    """Stiffness of the 10 elements of a batten [kN/m2], as in 18_DesignCheck (span centred, overlap = mean)."""
+    """Stiffness of the 10 elements of a batten [kN/m2], as in 09_DesignCheck (span centred, overlap = mean)."""
     E = z.E_bending.to_numpy(); off = (z.L.iloc[0] / 1000 - SPAN) / 2
     a, b = z.x_start_m.to_numpy() - off, z.x_end_m.to_numpy() - off
     out = []
@@ -78,7 +78,7 @@ def run(floors, E_board, name):
 
 rng = np.random.default_rng(42)
 NFLOORS = int(sys.argv[2]) if len(sys.argv) > 2 else 300
-pools = {"Old C24 stamp": list(beams.index), "Vibration + moisture": list(beams.index[beams.use_predicted == "floor"])}
+pools = {"C24 grading": list(beams.index), "Vibration + moisture": list(beams.index[beams.use_predicted == "floor"])}
 res = []
 for way, pool in pools.items():
     floors = [(list(rng.choice(pool, NJ, replace=False)), list(rng.integers(0, 2, NJ).astype(bool))) for _ in range(NFLOORS)]
@@ -90,7 +90,7 @@ for way, pool in pools.items():
             floors_fail_alone=(alone.max(1) > LIMIT).mean(), floors_fail_tied=(tied.max(1) > LIMIT).mean(),
             worst_alone_mm=alone.max(), worst_tied_mm=tied.max(),
             median_floor_max_alone=np.median(alone.max(1)), median_floor_max_tied=np.median(tied.max(1))))
-    if way == "Old C24 stamp":
+    if way == "C24 grading":
         f0 = floors[0]; print("example floor", f0[0]); print(" alone mm", np.round(alone[0], 2)); print(" tied  mm", np.round(tied[0], 2))
         print(" notebook use of limit x 7.2:", [round(float(beams.loc[i, 'use_of_limit_floor_real']) * LIMIT, 2) for i in f0[0]])
 r = pd.DataFrame(res); pd.set_option("display.width", 250); print(r.round(3).to_string(index=False)); r.to_csv("floor_trial.csv", index=False)

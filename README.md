@@ -1,20 +1,27 @@
 # reclaimed-timber-stiffness
 
-**How little do we need to know about each reclaimed timber piece to design with it?**
+**Can non-destructive measurements grade reclaimed spruce battens well enough to build with?**
 
 MaCAD thesis, IAAC 2026–27 · Charles Abi Chahine · Tutor: Gabriella Rossi
 
-Reclaimed spruce battens differ piece by piece. Measuring each one fully (bending test, CT) is expensive; cheap measurements (a vibration test, photos) know less. This repo tests how much each measurement tells a simple design: single battens on two supports, checked against the serviceability limits (deflection, floor vibration) of three uses of rising demand, under Danish rules.
+Reclaimed structural timber carries the grade it was given at the sawmill, and that grade may no longer describe it. This repo uses the open dataset of Huber et al. (2026): 53 reclaimed Norway spruce battens, all graded C24 when new, with 159 zones tested in bending. It answers two questions.
 
-Method: an **ablation study**. Start from the full data, replace it with what a cheaper measurement would know, run the same design check, and count how often the design wrongly accepts or rejects a piece.
+- **Prediction.** How much of the bending stiffness can vibration, moisture and weight recover? Each measurement is fitted to the bending stiffness by linear regression and tested on battens it has not seen (notebooks 03 to 08).
+- **Impact.** Does a batten graded this way hold in the use its grade allows? The predicted stiffness is turned into a grade (reject below 7 GPa, C14, C24 from 11 GPa; EN 338 mean stiffness), each batten is sent to a use (C14 to a shed roof, C24 to a house floor), and its deflection is checked with the stiffness measured in the bending test (notebooks 09 and 10).
 
-## Methods diagram
+The one target is the bending test (`E_bending`), the only measured stiffness. The CT scan is one of the measurements.
 
-![Methods diagram](diagrams/methods.png)
+## Results
 
-Numbered grey boxes = stages (tool in small text) · rectangles = processes · slanted boxes = data · methods coloured by data shape (grey batch, blue one number, orange map, purple profile, green truth) · dashed = to come · dotted arrows = loops back. The top row continues in the bottom row. Structure after Rossi & Nicholas (2018), *Re/Learning the Wheel*, ACADIA, Fig. 8.
+| | C24 grading (no test) | Vibration + moisture |
+|---|---|---|
+| Bending stiffness explained on unseen battens (R²) | −0.20 | 0.56 |
+| Zones in the right grade | 41 % | 70 % |
+| Battens that deflect over their limit in their use | 20 of 53 (38 %) | 0 |
+| Battens within their limit but under-used | 0 | 19 of 53 (36 %) |
+| Built from the stock | 57.2 m² of floor, 21.6 m² of it over the limit | 16.2 m² of floor and 20.0 m² of shed roof, none over the limit |
 
-To update: edit `diagrams/methods.mmd`, then `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js; writes `methods_wide.png/.svg` in one row and `methods.png` in two rows).
+For reference, the bending test itself gives 35.6 m² of floor and 10.8 m² of shed roof. Other measurements, R²: vibration alone 0.41, CT scan 0.23, weighing 0.19, photo knot map 0.11. The check covers deflection only.
 
 ## Set-up
 
@@ -27,47 +34,73 @@ python -I -X utf8 scripts/download_data.py --fields
 
 Open the notebooks in VS Code or `jupyter notebook` with the `.venv` kernel. Run scripts from the repo root, notebooks from `notebooks/`.
 
-## Layout
-
-| Folder | What |
-|---|---|
-| `notebooks/` | One notebook per stage, numbered |
-| `diagrams/` | Methods diagram: `methods.mmd` (source) → `methods.png` (two rows), `methods_wide.png/.svg` (one row); `methods_short.mmd` → `methods_short.png/.svg` (main steps, runs as parallel lanes); legend drawn under the png files |
-| `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photos approximated from the CT → knot share), `e1.py` (E1 feasibility and the design check), `export_diagrams.py` (diagram → png/svg) |
-| `data/` | Raw data, not in git (see `data/README.md`) |
-| `csv/` | Tables the code writes |
-| `results/` | Short markdown summaries |
-| `plots/` | Figures, one subfolder per topic |
-
-## Notebooks
-
-| # | Notebook | Does |
-|---|---|---|
-| 00 | `00_DataLoading` | All measurements → one row per piece (`csv/pieces.csv`) |
-| 01 | `01_FeatureInspection` | Distributions, correlations, all 53 stiffness profiles, unevenness, on edge vs flatwise |
-| 02 | `02_KnotMap` | Photos approximated from the CT: what they look like, checks against visual grades and CT soft spots |
-| 03 | `03_E1_Feasibility` | E1: every use and span with measured stiffness; where stiffness decides; the three spans chosen (1.5 · 1.8 · 2.1 m) → `csv/e1_cases.csv` |
-| 04 | `04_Ablation` | Each measurement predicts stiffness (leave-one-out; linear, random forest, XGBoost) → design check → wrongly accepted / rejected, bootstrap ranges, paired model comparison |
-
-E2 (prediction per measurement) is inside `04_Ablation`.
+Notebook `10_Shed` and the scripts `opensees_check.py`, `shed_check.py` and `floor_bay_trial.py` need OpenSees 3.8.0 (https://opensees.berkeley.edu/OpenSees/code/OpenSees3.8.0-x64.exe.zip). Set `OPENSEES_EXE` if it is not in `<home>/OpenSees/OpenSees3.8.0/bin/`.
 
 ## Order to run
 
 1. `python scripts/download_data.py --fields`
 2. `python scripts/extract_profiles.py`
 3. `python scripts/knot_map.py`
-4. `notebooks/00_DataLoading` → `01_FeatureInspection` → `02_KnotMap` → `03_E1_Feasibility` → `04_Ablation`
+4. Notebooks `00` to `10`, in order. `05` and `09` read the predictions `04` saves; `10` reads what `09` saves.
 
-## Runs compared
+## Notebooks
 
-| Run | Method | Status |
-|---|---|---|
-| Floor | Class value (C24) / batch mean | done |
-| 1 | Vibration (+ moisture) | done |
-| 2 | Photos → knot map (approximated from the CT faces) | done as one number |
-| 3 | Vibration + photos | done as one number; as a cheap profile to come |
-| 4 | CT stiffness profile | done as one number; as a profile to come |
-| Truth | Bending test | reference |
+| # | Notebook | Question | Result |
+|---|---|---|---|
+| 00 | `00_DataLoading` | What is in the data? | All measurements as one row per batten (`csv/pieces.csv`), per bending zone (`csv/zones.csv`) and per centred 0.8 m section (`csv/sections.csv`) |
+| 01 | `01_KnotMap` | What does a photo see? | The photo knot map, feature-engineered from the faces of the CT volume; checked against visual grades and CT soft spots |
+| 02 | `02_CTvsBending` | Does the table match Huber's? | Rows, values, zone places and units identical to Huber's table; per batten R² 0.34 (paper 0.33) |
+| 03 | `03_Target` | What is predicted, and from which table? | 159 zones: 11 reject, 83 C14, 65 C24 |
+| 04 | `04_Benchmark` | How much does each measurement tell about the stiffness? | R²: vibration + moisture 0.56, vibration 0.41, CT scan 0.23, weighing 0.19, photo 0.11 |
+| 05 | `05_Grades` | Does that give the right grade? | Vibration + moisture: 70 % right, 11 % too high, 3 of 11 rejects found |
+| 06 | `06_Moisture` | Why does the moisture reading help? | Wet battens read too stiff; recomputed from the weighed density 0.57; EN 384 rule 0.32 |
+| 07 | `07_InsideBatten` | Does any measurement find the weakest zone of a batten? | No: CT 15 of 53 battens, photo 23 of 53, chance 1 in 3 |
+| 08 | `08_Checks` | Would another model do better? | No: random forest 0.56, logistic regression 72 % right grade, all 9 cheap inputs 0.54 |
+| 09 | `09_DesignCheck` | Does a graded batten hold in the use its grade allows? | C24 grading: 20 of 53 battens sent to the floor deflect over the limit (38 %). Vibration + moisture: none over its limit, 19 under-used (36 %). In area: 16.2 m² of floor where 35.6 m² is possible |
+| 10 | `10_Shed` | What does the stock build? | One shed uses 29 battens. C24 grading: 3 % of 500 sheds pass. Vibration + moisture: every shed passes. A floor on its own: with C24 grading a floor of 6 joists is sound 4 % of the time; with vibration + moisture every floor is sound, up to 15 joists (9.0 m) |
+
+### `09_DesignCheck`
+
+Each batten on edge as a beam, span 1.8 m, sent to the use its grade allows (shed roof under Oslo snow, sized for C14, battens 0.30 m apart; house floor, sized for C24, 0.60 m apart) and checked for deflection, bending and shear (G = E / 16), with the stiffness of its three zones from the bending test. Loads, limits and the formula, each with its source: `02-proposal/session-07/shed-and-floor.md` in the thesis folder (Eurocodes with Norway's national choices). Three outcomes per batten: over its limit, within its limit in the right use, within its limit but under-used. Step 12 counts the same outcomes in square metres: one batten carries span × spacing. Writes `csv/design_check_*.csv` and `plots/design/09_*.png`.
+
+Checks of the calculation: `scripts/opensees_check.py` runs the sample beams of `csv/design_check_alpaca.csv` in OpenSees, the solver Alpaca4d uses (within 0.08 % of the notebook, `csv/design_check_opensees.csv`); `grasshopper/09_design_check_alpaca.gh` is one batten as an Alpaca4d model.
+
+The counts are sensitive at the margin: shear deformation adds about 4.5 % to the deflection, and the floor's own weight (0.3 kN/m² from sourced layers, 0.4 before) changes it by about 5 %; with shear and 0.4 the counts were 24 over the limit for the C24 grading and 1 for vibration + moisture. `scripts/floor_bay_trial.py` is an earlier trial of load sharing between 6 battens tied by 22 mm boards (run without shear): tying them changes little.
+
+### `10_Shed`
+
+Places the battens in one building and solves it as a whole in OpenSees: a shed 1.8 m × 3.0 m, 6 floor joists (need C24), 11 rafters and 12 studs (need C14), 29 of the 53 battens, each with its stiffness from the bending test; 500 random placements per way of grading. The model is `scripts/shed_check.py`, which the notebook imports. C24 grading (any batten anywhere): 3 % of the sheds pass, on average 2.3 of the 6 floor joists deflect over the limit. Vibration + moisture (graded C24 to the floor, graded C14 to roof and walls): every shed passes, the closest joist at 0.97 of the limit. Step 9 lets a floor on its own grow from 1 to 15 joists, 500 random floors per size: with C24 grading the share of sound floors falls from 61 % (1 joist) to 21 % (3), 4 % (6) and about 0 (10 and more); with vibration + moisture every floor is sound up to 15 joists, where the battens graded C24 run out. Writes `csv/shed_check_*.csv` and `plots/design/10_*.png`.
+
+## Grasshopper files (Alpaca4d)
+
+Each file has a note panel saying what it is, the inputs in panels, and a panel with the expected deflection of every member. Alpaca4d needs OpenSees (Alpaca4d ▸ Settings ▸ Set OpenSees Executable) and the Rhino document in metres. Without a license Alpaca4d solves models of up to 50 elements. In the file names, `stamp` is the C24 grading.
+
+| File | What |
+|---|---|
+| `grasshopper/09_design_check_alpaca.gh` | One batten (36) as a floor joist, stiffness from the bending test |
+| `grasshopper/10_floor_stamp_beams_alpaca.gh` | A floor on its own, 12 joists, C24 grading |
+| `grasshopper/10_floor_vibration_moisture_beams_alpaca.gh` | A floor on its own, 12 joists, vibration + moisture |
+| `grasshopper/10_shed_stamp_alpaca.gh` | The typical shed, C24 grading |
+| `grasshopper/10_shed_vibration_moisture_alpaca.gh` | The typical shed, vibration + moisture |
+
+Expected values come from the same models solved in OpenSees: `csv/design_check_alpaca4d.csv`, `csv/shed_check_alpaca4d.csv`. Pictures from Rhino: `plots/design/09_alpaca_*.png` and `plots/design/10_alpaca_*.png`. Earlier versions of the files are in `grasshopper/archive/`.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| `notebooks/` | One notebook per question, numbered 00 to 10 |
+| `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photo knot map from the CT faces), `opensees_check.py`, `shed_check.py`, `floor_bay_trial.py` (OpenSees models), `measurement_panel.py` (what each measurement gives, drawn for one batten → `plots/measurements/`), `draw_icons.py` and `export_diagrams.py` (diagrams) |
+| `grasshopper/` | Alpaca4d models of the design check |
+| `diagrams/` | Methods diagrams as Mermaid sources. `methods_design.mmd` is the current one (with the design check); `methods.mmd` and `methods_one_target.mmd` are earlier stages, and `rounds.mmd` the rounds of the experiment up to November. Export: `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js) |
+| `data/` | Raw data, not in git (see `data/README.md`) |
+| `csv/` | Tables the code writes |
+| `results/` | Short markdown summaries |
+| `plots/` | Figures, one subfolder per topic; file names start with the number of the notebook that writes them |
+
+## Earlier work
+
+The exploration that led here (two targets, whole-batten ablation, sections, rounds 2 and 3; the old notebooks 01 and 03 to 10) was removed from the working tree in December 2026. It is in the history under the tag `exploration-archive`. One finding from it is still used: with two inputs and 53 battens a straight line does as well as random forest or XGBoost, which `08_Checks` repeats on the current set-up. The notebooks were renumbered at the same time: the former `02`, `11` to `19` are now `01` to `10`.
 
 ## Data and credit
 

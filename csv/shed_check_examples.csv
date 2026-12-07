@@ -1,33 +1,33 @@
 way,member,position,ID,flipped,use_of_limit,over
-Old C24 stamp,joist,0,50,False,0.8437669282732354,False
-Old C24 stamp,joist,1,12,True,0.8074476948424198,False
-Old C24 stamp,joist,2,38,False,0.8905794785194245,False
-Old C24 stamp,joist,3,39,True,0.8790237459669547,False
-Old C24 stamp,joist,4,40,True,1.2335247667705107,True
-Old C24 stamp,joist,5,32,True,1.3849263345534586,True
-Old C24 stamp,rafter,0,13,False,0.5599766469308101,False
-Old C24 stamp,rafter,1,43,False,0.8959986305037491,False
-Old C24 stamp,rafter,2,45,False,0.5197488782079628,False
-Old C24 stamp,rafter,3,7,True,0.5823207448094275,False
-Old C24 stamp,rafter,4,47,True,0.5498876471712836,False
-Old C24 stamp,rafter,5,2,True,0.46407868840380123,False
-Old C24 stamp,rafter,6,18,False,0.5407673613770384,False
-Old C24 stamp,rafter,7,37,True,0.5658488182613336,False
-Old C24 stamp,rafter,8,24,False,0.6898118127188299,False
-Old C24 stamp,rafter,9,33,False,0.601469459947617,False
-Old C24 stamp,rafter,10,10,False,0.7895102214268501,False
-Old C24 stamp,stud,0,34,False,,False
-Old C24 stamp,stud,1,8,False,,False
-Old C24 stamp,stud,2,35,False,,False
-Old C24 stamp,stud,3,36,True,,False
-Old C24 stamp,stud,4,22,False,,False
-Old C24 stamp,stud,5,5,True,,False
-Old C24 stamp,stud,6,48,True,,False
-Old C24 stamp,stud,7,1,False,,False
-Old C24 stamp,stud,8,21,True,,False
-Old C24 stamp,stud,9,31,True,,False
-Old C24 stamp,stud,10,23,False,,False
-Old C24 stamp,stud,11,46,True,,False
+C24 grading,joist,0,50,False,0.8437669282732354,False
+C24 grading,joist,1,12,True,0.8074476948424198,False
+C24 grading,joist,2,38,False,0.8905794785194245,False
+C24 grading,joist,3,39,True,0.8790237459669547,False
+C24 grading,joist,4,40,True,1.2335247667705107,True
+C24 grading,joist,5,32,True,1.3849263345534586,True
+C24 grading,rafter,0,13,False,0.5599766469308101,False
+C24 grading,rafter,1,43,False,0.8959986305037491,False
+C24 grading,rafter,2,45,False,0.5197488782079628,False
+C24 grading,rafter,3,7,True,0.5823207448094275,False
+C24 grading,rafter,4,47,True,0.5498876471712836,False
+C24 grading,rafter,5,2,True,0.46407868840380123,False
+C24 grading,rafter,6,18,False,0.5407673613770384,False
+C24 grading,rafter,7,37,True,0.5658488182613336,False
+C24 grading,rafter,8,24,False,0.6898118127188299,False
+C24 grading,rafter,9,33,False,0.601469459947617,False
+C24 grading,rafter,10,10,False,0.7895102214268501,False
+C24 grading,stud,0,34,False,,False
+C24 grading,stud,1,8,False,,False
+C24 grading,stud,2,35,False,,False
+C24 grading,stud,3,36,True,,False
+C24 grading,stud,4,22,False,,False
+C24 grading,stud,5,5,True,,False
+C24 grading,stud,6,48,True,,False
+C24 grading,stud,7,1,False,,False
+C24 grading,stud,8,21,True,,False
+C24 grading,stud,9,31,True,,False
+C24 grading,stud,10,23,False,,False
+C24 grading,stud,11,46,True,,False
 Vibration + moisture,joist,0,49,True,0.7408828612181009,False
 Vibration + moisture,joist,1,16,False,0.8069320563502461,False
 Vibration + moisture,joist,2,28,False,0.9645485842006923,False

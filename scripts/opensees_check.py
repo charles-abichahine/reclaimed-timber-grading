@@ -1,7 +1,7 @@
-"""Check of 18_DesignCheck in OpenSees, the solver Alpaca4d runs.
+"""Check of 09_DesignCheck in OpenSees, the solver Alpaca4d runs.
 
 Run:  python -I -X utf8 scripts/opensees_check.py      (from the repo root, in the .venv)
-Reads csv/design_check_alpaca.csv (the sample beams of 18_DesignCheck). For each beam it writes a model
+Reads csv/design_check_alpaca.csv (the sample beams of 09_DesignCheck). For each beam it writes a model
 file the way Alpaca4d does (elastic sections, forceBeamColumn elements, a beam on two supports), runs it
 in OpenSees, and compares the largest deflection with the notebook's. Each beam runs twice: with shear
 deformation (G = E / 16, shear area 5/6 of the section), as the notebook, and without it.

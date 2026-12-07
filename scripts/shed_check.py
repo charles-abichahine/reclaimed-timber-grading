@@ -7,14 +7,14 @@ The shed: 1.8 m wide, 3.0 m long, every structural member one batten used as it 
   11 rafters, 0.30 m apart, span 1.8 m              need C14
   12 studs, 0.60 m apart on the two long walls      need C14
 Top plates (two 47 x 97 laid flat, new C24 timber), boards and cladding are not from the stock.
-Loads and limits as in 18_DesignCheck (02-proposal/session-07/shed-and-floor.md): snow 2.8 kN/m2 on the
+Loads and limits as in 09_DesignCheck (02-proposal/session-07/shed-and-floor.md): snow 2.8 kN/m2 on the
 roof, 2.0 kN/m2 on the floor, deflection at once <= span / 300 and long term <= span / 250.
 
 Two ways of placing the battens, many random placements each:
-  Old C24 stamp          any batten anywhere (the stamp says they are all C24)
+  C24 grading          any batten anywhere (the grading says they are all C24)
   Vibration + moisture   battens graded C24 to the floor, graded C14 to the roof and walls, rejects left out
 Each batten keeps its stiffness from the bending test; joists and rafters deform in bending and in shear
-(G = E / 16, shear area 5/6 of the section), as in 18_DesignCheck. A member's deflection is measured against the line
+(G = E / 16, shear area 5/6 of the section), as in 09_DesignCheck. A member's deflection is measured against the line
 between its two ends. Sideways stability is left to the cladding (nodes are held in x and y).
 Writes csv/shed_check_sheds.csv (one row per shed), csv/shed_check_summary.csv and
 csv/shed_check_examples.csv (every member of one shed per way, for the drawings).
@@ -50,7 +50,7 @@ def load_battens():
         off = (z.L.iloc[0] / 1000 - SPAN) / 2                             # span centred on the batten
         a, b = z.x_start_m.to_numpy() - off, z.x_end_m.to_numpy() - off
         Es = []
-        for m in (np.arange(NEL) + 0.5) * SPAN / NEL:                     # as in 18_DesignCheck: overlap = mean
+        for m in (np.arange(NEL) + 0.5) * SPAN / NEL:                     # as in 09_DesignCheck: overlap = mean
             inside = (a <= m) & (m <= b)
             Es.append((E[inside].mean() if inside.any() else E[np.argmin(np.minimum(abs(a - m), abs(b - m)))]) * 1000)
         bb, hh = z.b.iloc[0] / 1000, z.h.iloc[0] / 1000
@@ -218,7 +218,7 @@ def main():
     n_roof_wall = N_RAFTER + 2 * N_STUD_WALL
 
     def place(way):
-        if way == "Old C24 stamp":
+        if way == "C24 grading":
             ids = rng.choice(everything, N_JOIST + n_roof_wall, replace=False)
             j, rest = ids[:N_JOIST], ids[N_JOIST:]
         else:
@@ -226,7 +226,7 @@ def main():
         return dict(joists=flips(j), rafters=flips(rest[:N_RAFTER]), studs=flips(rest[N_RAFTER:]))
 
     rows, examples, summary = [], [], []
-    for way in ("Old C24 stamp", "Vibration + moisture"):
+    for way in ("C24 grading", "Vibration + moisture"):
         sheds = [place(way) for _ in range(n)]
         uj, ur, ns = solve(sheds, BAT)
         # studs: load along the stud against the load at which a slender stud buckles (weak axis, no help from cladding)

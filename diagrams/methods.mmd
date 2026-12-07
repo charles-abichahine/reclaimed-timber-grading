@@ -31,7 +31,7 @@ flowchart LR
     place["ICON:zones<br/>place Huber's 3 zones on the CT profile<br/><small>extract_profiles.py · equals his zone means</small>"]
     knot["ICON:camera+knots<br/>photo knot map from the CT faces<br/><small>outer 2 mm · spots 1.3× denser than their row<br/>10 % of spots dropped · knot_map.py</small>"]
     rows[/"ICON:rows<br/>zone table<br/>159 zones × 20 columns<br/><small>per-batten values copied to its 3 zones<br/>00_DataLoading</small>"/]
-    check["data check<br/><small>rows, units, zone order vs Huber's table<br/>11_CTvsBending</small>"]
+    check["data check<br/><small>rows, units, zone order vs Huber's table<br/>02_CTvsBending</small>"]
     place --> rows
     knot --> rows
     rows -.- check
@@ -39,7 +39,7 @@ flowchart LR
 
   subgraph RUNS["3 · INPUT SETS<br/><small>one set of measurements per run</small>"]
     direction TB
-    m0[/"ICON:batch<br/>0 · batch value<br/><small>C24 stamp · batch mean</small>"/]
+    m0[/"ICON:batch<br/>0 · batch value<br/><small>C24 grading · batch mean</small>"/]
     m1[/"ICON:vib+drop<br/>1 · vibration + moisture"/]
     md[/"ICON:scale<br/>density · weighing"/]
     m2[/"ICON:camera<br/>2 · photo · knot share"/]

@@ -1,6 +1,6 @@
 way,use,battens,area (m2),within the limit (m2),over the limit (m2),could carry a floor (battens)
-Old C24 stamp,floor,53,57.24,35.64,21.6,0
-Old C24 stamp,shed,0,0.0,0.0,0.0,0
+C24 grading,floor,53,57.24,35.64,21.6,0
+C24 grading,shed,0,0.0,0.0,0.0,0
 Vibration + moisture,floor,15,16.200000000000003,16.200000000000003,0.0,0
 Vibration + moisture,shed,37,19.98,19.98,0.0,18
 Bending test (reference),floor,33,35.64,35.64,0.0,0

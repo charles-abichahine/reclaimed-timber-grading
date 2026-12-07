@@ -1,15 +1,8 @@
-"""Export the diagrams of diagrams/ as images.
-
-methods_design.mmd      the current methods diagram, with the design check -> methods_design.png (one row + legend)
-methods_one_target.mmd  the stage before it (23 Nov, one target)           -> methods_one_target.png
-methods.mmd             the two-target stage (21 Nov)                      -> methods_wide.png/.svg, methods_line.png, methods.png
-rounds.mmd              Gantt chart of the experiment rounds               -> rounds.png / rounds.svg
+"""Export diagrams/methods_design.mmd, the methods diagram, as diagrams/methods_design.png (one row + legend).
 
 Every box has an icon (diagrams/icons/, ICON:<name> or ICON:<a>+<b> in the .mmd).
 
 Run:  python -I -X utf8 scripts/export_diagrams.py      (from the repo root; needs Node.js)
-Writes diagrams/methods_wide.png and .svg (one row, for wide boards), methods_line.png (one row + legend) and diagrams/methods.png (the same
-diagram cut at its quietest gap and stacked in two rows, for slides and the README).
 Uses Mermaid CLI (pinned below) through npx, with the Chrome or Edge already installed, so no browser
 is downloaded. Set CHROME=<path to chrome.exe> if yours is somewhere else.
 """
@@ -41,37 +34,14 @@ BROWSERS = [
     "/usr/bin/chromium",
 ]
 ICON_H = 30                           # px, height of an icon in a box
-GAP = 60                              # px of white between the two rows
-# Legend drawn under the diagram: (shape, fill, stroke, dashed, label), colours as in methods.mmd
+# Legend drawn under the diagram: (shape, fill, stroke, dashed, label), colours as in methods_design.mmd
 LEGEND = [
-    ("rect", "#eaf3de", "#c0dd97", False, "ready (Huber)"),
-    ("rect", "#faeeda", "#fac775", False, "processed (this thesis)"),
-    ("rect", "#f7f7f7", "#e7e7e7", False, "experiment"),
-    ("rect", "#ffffff", "#595959", False, "process"),
-    ("para", "#ffffff", "#595959", False, "data"),
-    ("para", "#f7f7f7", "#b0b0b0", False, "batch value"),
-    ("para", "#f0f5fd", "#659df2", False, "one number"),
-    ("para", "#fff5ed", "#fe9f4d", False, "map"),
-    ("para", "#f4f2fd", "#8f7fee", False, "profile"),
-    ("para", "#eaf9ef", "#2dc75c", False, "measured truth"),
-    ("rect", "#ffffff", "#b0b0b0", True, "dashed = to come"),
-    ("loop", None, "#595959", True, "dotted arrow = loops back or to come"),
-]
-# Legend under methods_design.png and methods_one_target.png
-DESIGN_LEGEND = [
     ("rect", "#eaf3de", "#c0dd97", False, "data (Huber et al. 2026)"),
     ("rect", "#faeeda", "#fac775", False, "processed (this thesis)"),
     ("rect", "#f7f7f7", "#e7e7e7", False, "experiments (this thesis)"),
     ("rect", "#ffffff", "#595959", False, "process"),
     ("para", "#ffffff", "#595959", False, "data"),
     ("para", "#eaf9ef", "#2dc75c", False, "the target: stiffness measured by the bending test"),
-]
-# Legend under rounds.png (the Gantt chart of the rounds), colours as in rounds.mmd
-ROUNDS_LEGEND = [
-    ("rect", "#E1F5EE", "#0F6E56", False, "experiments in parallel"),
-    ("rect", "#EEEDFE", "#534AB7", False, "learn (consolidation)"),
-    ("rect", "#F1EFE8", "#5F5E5A", False, "writing"),
-    ("line", None, "#E24B4A", False, "today: left = done, right = proposed"),
 ]
 
 
@@ -105,25 +75,6 @@ def render(src, out, width, pup, extra=()):
                     "-c", str(DIAGRAMS / "mermaid.config.json"), "-p", str(pup), *extra],
                    check=True, env={**os.environ, "PUPPETEER_SKIP_DOWNLOAD": "true"})
     print("  wrote", out.relative_to(ROOT))
-
-
-def stack(wide, out):
-    """Cut the wide image where the fewest lines cross (middle third), crop each half to its content, stack them."""
-    a = mpimg.imread(wide)[..., :3]
-    ink = (a < 0.9).any(axis=2).sum(axis=0)
-    w = a.shape[1]
-    lo, hi = w // 3, 2 * w // 3
-    cut = lo + int(np.argmin(np.convolve(ink, np.ones(40), "same")[lo:hi]))
-    def crop(img, margin=30):
-        """Keep only the rows with ink, so each half loses the empty band above and below it."""
-        rows = np.where((img < 0.9).any(axis=2).any(axis=1))[0]
-        return img[max(rows[0] - margin, 0):rows[-1] + margin + 1]
-    left, right = crop(a[:, :cut]), crop(a[:, cut:])
-    width = max(left.shape[1], right.shape[1])
-    pad = lambda img: np.pad(img, ((0, 0), (0, width - img.shape[1]), (0, 0)), constant_values=1.0)
-    gap = np.ones((GAP, width, 3))
-    mpimg.imsave(out, np.vstack([pad(left), gap, pad(right)]))
-    print("  wrote", out.relative_to(ROOT), f"(cut at x={cut})")
 
 
 def add_legend(png, items=LEGEND, height=110, font=17):
@@ -161,20 +112,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         pup = Path(tmp) / "puppeteer.json"
         pup.write_text(json.dumps({"executablePath": browser()}), encoding="utf-8")
-        for name in ["methods_design", "methods_one_target"]:      # one row + legend
-            render(with_icons(DIAGRAMS / f"{name}.mmd", tmp), DIAGRAMS / f"{name}.png", "2400", pup, ["-s", "3"])
-            add_legend(DIAGRAMS / f"{name}.png", DESIGN_LEGEND)
-        src = with_icons(DIAGRAMS / "methods.mmd", tmp)
-        render(src, DIAGRAMS / "methods_wide.svg", "2400", pup)
-        render(src, DIAGRAMS / "methods_wide.png", "2400", pup, ["-s", "3"])
-        stack(DIAGRAMS / "methods_wide.png", DIAGRAMS / "methods.png")
-        add_legend(DIAGRAMS / "methods.png")
-        shutil.copyfile(DIAGRAMS / "methods_wide.png", DIAGRAMS / "methods_line.png")  # one row + legend (9 Nov, deck sheet A1)
-        add_legend(DIAGRAMS / "methods_line.png")
-        src = DIAGRAMS / "rounds.mmd"
-        render(src, DIAGRAMS / "rounds.svg", "1600", pup)
-        render(src, DIAGRAMS / "rounds.png", "1600", pup, ["-s", "2"])
-        add_legend(DIAGRAMS / "rounds.png", ROUNDS_LEGEND, height=80, font=15)
+        out = DIAGRAMS / "methods_design.png"
+        render(with_icons(DIAGRAMS / "methods_design.mmd", tmp), out, "2400", pup, ["-s", "3"])
+        add_legend(out)
 
 
 if __name__ == "__main__":

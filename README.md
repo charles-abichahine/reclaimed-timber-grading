@@ -98,7 +98,7 @@ Expected values come from the same models solved in OpenSees: `csv/design_check_
 | `notebooks/` | One notebook per question, numbered 00 to 10 |
 | `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photo knot map from the CT faces), `opensees_check.py`, `shed_check.py`, `floor_bay_trial.py` (OpenSees models), `measurement_panel.py` (what each measurement gives, drawn for one batten → `plots/measurements/`), `draw_icons.py` and `export_diagrams.py` (diagrams) |
 | `grasshopper/` | Alpaca4d models of the design check |
-| `diagrams/` | Methods diagrams as Mermaid sources. `methods_design.mmd` → `methods_design.png` is the current one (with the design check); `methods_one_target` and `methods` are the two earlier stages, and `rounds` the rounds of the experiment up to November. Export all: `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js) |
+| `diagrams/` | The methods diagram: `methods_design.mmd` (Mermaid source) → `methods_design.png`, with one icon per box from `icons/`. Export: `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js) |
 | `data/` | Raw data, not in git (see `data/README.md`) |
 | `csv/` | Tables the code writes |
 | `results/` | Short markdown summaries |

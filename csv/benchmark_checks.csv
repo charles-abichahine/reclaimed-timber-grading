@@ -1,0 +1,5 @@
+,R²,R² 2.5 %,R² 97.5 %,right grade,beats the run (share of draws)
+Vibration + moisture · linear regression (the run),0.5602354892120185,0.33008762569398487,0.7002641091410846,0.6981132075471698,
+Vibration + moisture · random forest,0.560882291940441,0.36028728815475664,0.6793850069863641,0.6540880503144654,0.4725
+"Vibration + moisture · logistic regression, grade directly",,,,0.7232704402515723,
+All 9 cheap inputs · linear regression,0.5403729388808972,0.3188347143591151,0.6722164169238041,0.6792452830188679,0.317

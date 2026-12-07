@@ -1,0 +1,5 @@
+what,value
+rows matched on piece + zone,159 of 159
+"bending stiffness, largest difference (N/mm2)",0.00
+"CT stiffness flatwise, largest difference (N/mm2)",0.05
+"zone start on the CT, largest difference (m)",1.1e-16

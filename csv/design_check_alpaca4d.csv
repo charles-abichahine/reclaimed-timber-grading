@@ -1,0 +1,3 @@
+file,ID,sent_to,model,line_load_kN_per_m,expected_mm,alpaca4d_mm,limit_mm,holds
+18_design_check_alpaca.gh,36,floor,real,1.7347,8.697,8.697,7.2,False
+18_design_check_alpaca.gh,36,floor,paper,1.7347,6.231,,7.2,True

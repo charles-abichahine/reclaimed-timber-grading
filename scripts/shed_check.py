@@ -206,6 +206,44 @@ def solve_floors(floors, BAT):
     return np.maximum(sag[:, 0] / LIMIT_AT_ONCE, sag[:, 1] / LIMIT_LONG)
 
 
+def solve_rafters(BAT, plan_per_length=1.0):
+    """Use of the limit of every batten as a rafter on its own: {ID: use}. plan_per_length is 1 for a flat roof and the cosine
+    of the pitch for a sloped one: snow is per square metre of plan, and only the load across the rafter bends it."""
+    L, dx, ids = [], SPAN / NEL, sorted(BAT)
+    for s, ID in enumerate(ids):
+        B = BAT[ID]
+        for case, long_term in enumerate((False, True)):
+            g, q = ROOF["g"] * S_RAFTER + B["sw"], ROOF["q"] * S_RAFTER * plan_per_length
+            w = (g * (1 + ROOF["kdef"]) + q * (1 + ROOF["psi2"] * ROOF["kdef"]) if long_term else g + q) * plan_per_length
+            L.append("wipe; model BasicBuilder -ndm 3 -ndf 6; geomTransf Linear 1 0 1 0")
+            for i in range(NEL + 1):
+                L.append(f"node {i + 1} {i * dx} 0 0; fix {i + 1} 1 1 {int(i in (0, NEL))} 1 0 1")
+            for i in range(NEL):
+                E = B["E"][i]
+                L.append(f"element ElasticTimoshenkoBeam {i + 1} {i + 1} {i + 2} {E} {E / 16} {B['b'] * B['h']} {0.3 * B['h'] * B['b'] ** 3} {B['h'] * B['b'] ** 3 / 12} {B['b'] * B['h'] ** 3 / 12} {5 / 6 * B['b'] * B['h']} {5 / 6 * B['b'] * B['h']} 1")
+            L.append("timeSeries Linear 1; pattern Plain 1 1 {")
+            L += [f"eleLoad -ele {i + 1} -type -beamUniform {w} 0" for i in range(NEL)]
+            L.append("}")
+            L.append("constraints Plain; numberer RCM; system BandGeneral; algorithm Linear; integrator LoadControl 1; analysis Static; set ok [analyze 1]")
+            L.append(f'set o {{}}; for {{set i 1}} {{$i <= {NEL + 1}}} {{incr i}} {{ lappend o [nodeDisp $i 3] }}; puts "J {s} {case} $ok $o"')
+    L.append("exit")
+    folder = tempfile.mkdtemp(prefix="rafter_check_")
+    Path(folder, "rafters.tcl").write_text("\n".join(L))
+    p = subprocess.run([EXE, "rafters.tcl"], capture_output=True, text=True, timeout=3600, cwd=folder)
+    sag, seen = np.zeros((len(ids), 2)), 0
+    for line in (p.stdout + p.stderr).splitlines():
+        t = line.replace("{", " ").replace("}", " ").split()
+        if not t or t[0] != "J":
+            continue
+        if t[3] != "0":
+            raise RuntimeError("OpenSees did not solve rafter %s" % t[1])
+        sag[int(t[1]), int(t[2])] = np.abs([float(v) for v in t[4:]]).max() * 1000
+        seen += 1
+    if seen != 2 * len(ids):
+        raise RuntimeError("OpenSees output incomplete:\n" + (p.stdout + p.stderr)[-800:])
+    return dict(zip(ids, np.maximum(sag[:, 0] / LIMIT_AT_ONCE, sag[:, 1] / LIMIT_LONG)))
+
+
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 500
     BAT = load_battens()

@@ -1,13 +1,15 @@
-# reclaimed-timber-stiffness
+# Grading reclaimed spruce battens from hand-held measurements
 
-**Can non-destructive measurements grade reclaimed spruce battens well enough to build with?**
+**Can hand-held measurements tell which use a reclaimed spruce batten can go into?**
+
+A design-based approach to structural grading: the exact stiffness of a batten does not need to be known; a prediction that sends it to the right use is enough.
 
 MaCAD thesis, IAAC 2026–27 · Charles Abi Chahine · Tutor: Gabriella Rossi
 
 Reclaimed structural timber carries the grade it was given at the sawmill, and that grade may no longer describe it. This repo uses the open dataset of Huber et al. (2026): 53 reclaimed Norway spruce battens, all graded C24 when new, with 159 zones tested in bending. It answers two questions.
 
-- **Prediction.** How much of the bending stiffness can vibration, moisture and weight recover? Each measurement is fitted to the bending stiffness by linear regression and tested on battens it has not seen (notebooks 03 to 08).
-- **Impact.** Does a batten graded this way hold in the use its grade allows? The predicted stiffness is turned into a grade (reject below 7 GPa, C14, C24 from 11 GPa; EN 338 mean stiffness), each batten is sent to a use (C14 to a shed roof, C24 to a house floor), and its deflection is checked with the stiffness measured in the bending test (notebooks 09 and 10).
+- **Prediction.** How much of the bending stiffness can vibration, moisture and weight recover? Each measurement is fitted to the bending stiffness by linear regression and tested on battens it has not seen (notebooks 03 to 08 and 11).
+- **Usability.** Does a batten graded this way hold in the use its grade allows? The predicted stiffness is turned into a grade (reject below 7 GPa, C14, C24 from 11 GPa; EN 338 mean stiffness), each batten is sent to a use (C14 to a shed roof, C24 to a house floor), and its deflection is checked with the stiffness measured in the bending test (notebooks 09 and 10).
 
 The one target is the bending test (`E_bending`), the only measured stiffness. The CT scan is one of the measurements.
 
@@ -29,6 +31,8 @@ Green = data as given by Huber et al. (2026) · amber = processed in this thesis
 
 For reference, the bending test itself gives 35.6 m² of floor and 10.8 m² of shed roof. Other measurements, R²: vibration alone 0.41, CT scan 0.23, weighing 0.19, photo knot map 0.11. The check covers deflection only.
 
+Other models on vibration + moisture: ridge, support vector regression and random forest 0.56, k-nearest neighbours 0.54, XGBoost 0.60 with 65 % of the zones in the right grade (linear regression: 70 %). 90 % of the variation of the bending stiffness lies between battens, so a measurement taken once per batten can reach 0.90.
+
 ## Set-up
 
 ```
@@ -47,7 +51,7 @@ Notebook `10_Shed` and the scripts `opensees_check.py`, `shed_check.py` and `flo
 1. `python scripts/download_data.py --fields`
 2. `python scripts/extract_profiles.py`
 3. `python scripts/knot_map.py`
-4. Notebooks `00` to `10`, in order. `05` and `09` read the predictions `04` saves; `10` reads what `09` saves.
+4. Notebooks `00` to `11`, in order. `05` and `09` read the predictions `04` saves; `10` reads what `09` saves.
 
 ## Notebooks
 
@@ -63,7 +67,8 @@ Notebook `10_Shed` and the scripts `opensees_check.py`, `shed_check.py` and `flo
 | 07 | `07_InsideBatten` | Does any measurement find the weakest zone of a batten? | No: CT 15 of 53 battens, photo 23 of 53, chance 1 in 3 |
 | 08 | `08_Checks` | Would another model do better? | No: random forest 0.56, logistic regression 72 % right grade, all 9 cheap inputs 0.54 |
 | 09 | `09_DesignCheck` | Does a graded batten hold in the use its grade allows? | C24 grading: 20 of 53 battens sent to the floor deflect over the limit (38 %). Vibration + moisture: none over its limit, 19 under-used (36 %). In area: 16.2 m² of floor where 35.6 m² is possible |
-| 10 | `10_Shed` | What does the stock build? | One shed uses 29 battens. C24 grading: 3 % of 500 sheds pass. Vibration + moisture: every shed passes. A floor on its own: with C24 grading a floor of 6 joists is sound 4 % of the time; with vibration + moisture every floor is sound, up to 15 joists (9.0 m) |
+| 10 | `10_Shed` | What does the stock build? | One shed uses 29 battens. C24 grading: 3 % of 500 sheds pass. Vibration + moisture: every shed passes. A floor on its own: with C24 grading 4 % of the floors of 6 joists have no joist over its limit; with vibration + moisture every floor, up to 15 joists (9.0 m). Five shed designs: C24 grading passes in 62 to 79 % of the flat roofs, vibration + moisture in all |
+| 11 | `11_OtherModels` | Do other models recover more, and where does the prediction stop? | XGBoost 0.60 against 0.56 for the linear regression, with fewer zones in the right grade (65 % against 70 %); ridge, support vector regression and random forest 0.56. A measurement taken once per batten can reach 0.90 |
 
 ### `09_DesignCheck`
 
@@ -75,7 +80,7 @@ The counts are sensitive at the margin: shear deformation adds about 4.5 % to th
 
 ### `10_Shed`
 
-Places the battens in one building and solves it as a whole in OpenSees: a shed 1.8 m × 3.0 m, 6 floor joists (need C24), 11 rafters and 12 studs (need C14), 29 of the 53 battens, each with its stiffness from the bending test; 500 random placements per way of grading. The model is `scripts/shed_check.py`, which the notebook imports. C24 grading (any batten anywhere): 3 % of the sheds pass, on average 2.3 of the 6 floor joists deflect over the limit. Vibration + moisture (graded C24 to the floor, graded C14 to roof and walls): every shed passes, the closest joist at 0.97 of the limit. Step 9 lets a floor on its own grow from 1 to 15 joists, 500 random floors per size: with C24 grading the share of sound floors falls from 61 % (1 joist) to 21 % (3), 4 % (6) and about 0 (10 and more); with vibration + moisture every floor is sound up to 15 joists, where the battens graded C24 run out. Writes `csv/shed_check_*.csv` and `plots/design/10_*.png`.
+Places the battens in one building and solves it as a whole in OpenSees: a shed 1.8 m × 3.0 m, 6 floor joists (need C24), 11 rafters and 12 studs (need C14), 29 of the 53 battens, each with its stiffness from the bending test; 500 random placements per way of grading. The model is `scripts/shed_check.py`, which the notebook imports. C24 grading (any batten anywhere): 3 % of the sheds pass, on average 2.3 of the 6 floor joists deflect over the limit. Vibration + moisture (graded C24 to the floor, graded C14 to roof and walls): every shed passes, the closest joist at 0.97 of the limit. Step 9 lets a floor on its own grow from 1 to 15 joists, 500 random floors per size: with C24 grading the share of floors with no joist over its limit falls from 61 % (1 joist) to 21 % (3), 4 % (6) and about 0 (10 and more); with vibration + moisture no floor has a joist over its limit up to 15 joists, where the battens graded C24 run out. Step 10 repeats the roof on five shed designs with the same rafter span and spacing (lean-to, long shed, double bay, open roof, gable roof at 27°), 500 placements each: C24 grading passes in 79, 69, 68, 62 and 100 % of them, vibration + moisture in all (`csv/shed_designs.csv`). Writes `csv/shed_check_*.csv` and `plots/design/10_*.png`.
 
 ## Grasshopper files (Alpaca4d)
 
@@ -95,7 +100,7 @@ Expected values come from the same models solved in OpenSees: `csv/design_check_
 
 | Folder | What |
 |---|---|
-| `notebooks/` | One notebook per question, numbered 00 to 10 |
+| `notebooks/` | One notebook per question, numbered 00 to 11 |
 | `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photo knot map from the CT faces), `opensees_check.py`, `shed_check.py`, `floor_bay_trial.py` (OpenSees models), `measurement_panel.py` (what each measurement gives, drawn for one batten → `plots/measurements/`), `draw_icons.py` and `export_diagrams.py` (diagrams) |
 | `grasshopper/` | Alpaca4d models of the design check |
 | `diagrams/` | The methods diagram: `methods_design.mmd` (Mermaid source) → `methods_design.png`, with one icon per box from `icons/`. Export: `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js) |
@@ -106,7 +111,7 @@ Expected values come from the same models solved in OpenSees: `csv/design_check_
 
 ## Earlier work
 
-The exploration that led here (two targets, whole-batten ablation, sections, rounds 2 and 3; the old notebooks 01 and 03 to 10) was removed from the working tree in December 2026, with the earlier Grasshopper files and diagram versions. It is in the history under the tag `exploration-archive`. One finding from it is still used: with two inputs and 53 battens a straight line does as well as random forest or XGBoost, which `08_Checks` repeats on the current set-up. The notebooks were renumbered at the same time: the former `02`, `11` to `19` are now `01` to `10`.
+The exploration that led here (two targets, whole-batten ablation, sections, rounds 2 and 3; the old notebooks 01 and 03 to 10) was removed from the working tree in December 2026, with the earlier Grasshopper files and diagram versions. It is in the history under the tag `exploration-archive`. One finding from it is still used: with two inputs and 53 battens a straight line does about as well as random forest or XGBoost, which `08_Checks` and `11_OtherModels` test on the current set-up. The notebooks were renumbered at the same time: the former `02`, `11` to `19` are now `01` to `10`.
 
 ## Data and credit
 

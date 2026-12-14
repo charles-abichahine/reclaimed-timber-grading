@@ -40,7 +40,7 @@ flowchart LR
     %% placed on the ids in that order to read cheapest first, top to bottom.
     m0[/"ICON:scale<br/>weighing<br/><small>density</small>"/]
     md[/"ICON:vib+drop<br/>vibration + moisture<br/><small>E_vibration, MC_vibration</small>"/]
-    m2[/"ICON:batch<br/>no test<br/><small>C24 grading · batch mean</small>"/]
+    m2[/"ICON:batch<br/>no test<br/><small>original grade (C24) · batch mean</small>"/]
     m1[/"ICON:vib+camera<br/>vibration + moisture + photo"/]
     m1b[/"ICON:ct<br/>CT scan<br/><small>E_CT_flat · the most expensive</small>"/]
     m3[/"ICON:camera<br/>photo<br/><small>knot_share_mean</small>"/]
@@ -72,12 +72,14 @@ flowchart LR
 
   subgraph DES["7 · DESIGN CHECK<br/><small>deflection limit · building regulations</small>"]
     direction TB
-    beam["each batten as a beam, span 1.8 m<br/>shed for C14 · floor for C24<br/><small>on paper, then with its real stiffness · 09_DesignCheck</small>"]
-    bld["one shed · one floor<br/>500 placements of the battens<br/><small>OpenSees from Python · 10_Shed</small>"]
+    beam["each batten as a beam, span 1.8 m<br/>shed for C14 · floor for C24<br/><small>with its class stiffness, then with its measured stiffness · 09_DesignCheck</small>"]
+    bld["one shed<br/>500 placements of the battens · five designs<br/><small>OpenSees from Python · 10_Shed</small>"]
+    flr["one floor<br/>1 to 15 joists · also as a cantilever<br/><small>10_Shed · 12_Cantilever</small>"]
     out[/"over its limit · within its limit, right use · within its limit, under-used"/]
     chk["check of the calculation<br/><small>OpenSees · Alpaca4d</small>"]
     beam --> bld
-    bld --> out
+    bld --> flr
+    flr --> out
   end
 
   %% invisible links: keep the reading order inside each column
@@ -112,7 +114,7 @@ flowchart LR
   class lin,lobo model
   class bend,tb truth
   class vib,ctv,rows,scores,m0,md,m2,m1,m1b,m3,m4 data
-  class beam,bld,chk proc
+  class beam,bld,flr,chk proc
   class out data
 
   style READY fill:#eaf3de,stroke:#c0dd97,color:#27500a

@@ -21,7 +21,7 @@ Green = data as given by Huber et al. (2026) · amber = processed in this thesis
 
 ## Results
 
-| | C24 grading (no test) | Vibration + moisture |
+| | Original grade (C24), no test | Vibration + moisture |
 |---|---|---|
 | Bending stiffness explained on unseen battens (R²) | −0.20 | 0.56 |
 | Zones in the right grade | 41 % | 70 % |
@@ -32,6 +32,8 @@ Green = data as given by Huber et al. (2026) · amber = processed in this thesis
 For reference, the bending test itself gives 35.6 m² of floor and 10.8 m² of shed roof. Other measurements, R²: vibration alone 0.41, CT scan 0.23, weighing 0.19, photo knot map 0.11. The check covers deflection only.
 
 Other models on vibration + moisture: ridge, support vector regression and random forest 0.56, k-nearest neighbours 0.54, XGBoost 0.60 with 65 % of the zones in the right grade (linear regression: 70 %). 90 % of the variation of the bending stiffness lies between battens, so a measurement taken once per batten can reach 0.90.
+
+"Original grade (C24)" is the grade the battens were sold with, reused with no test. Notebooks 05 to 10 and their csv files label it `C24 grading`.
 
 ## Set-up
 
@@ -66,9 +68,10 @@ Notebook `10_Shed` and the scripts `opensees_check.py`, `shed_check.py` and `flo
 | 06 | `06_Moisture` | Why does the moisture reading help? | Wet battens read too stiff; recomputed from the weighed density 0.57; EN 384 rule 0.32 |
 | 07 | `07_InsideBatten` | Does any measurement find the weakest zone of a batten? | No: CT 15 of 53 battens, photo 23 of 53, chance 1 in 3 |
 | 08 | `08_Checks` | Would another model do better? | No: random forest 0.56, logistic regression 72 % right grade, all 9 cheap inputs 0.54 |
-| 09 | `09_DesignCheck` | Does a graded batten hold in the use its grade allows? | C24 grading: 20 of 53 battens sent to the floor deflect over the limit (38 %). Vibration + moisture: none over its limit, 19 under-used (36 %). In area: 16.2 m² of floor where 35.6 m² is possible |
-| 10 | `10_Shed` | What does the stock build? | One shed uses 29 battens. C24 grading: 3 % of 500 sheds pass. Vibration + moisture: every shed passes. A floor on its own: with C24 grading 4 % of the floors of 6 joists have no joist over its limit; with vibration + moisture every floor, up to 15 joists (9.0 m). Five shed designs: C24 grading passes in 62 to 79 % of the flat roofs, vibration + moisture in all |
+| 09 | `09_DesignCheck` | Does a graded batten hold in the use its grade allows? | Original grade (C24): 20 of 53 battens sent to the floor deflect over the limit (38 %). Vibration + moisture: none over its limit, 19 under-used (36 %). In area: 16.2 m² of floor where 35.6 m² is possible |
+| 10 | `10_Shed` | What does the stock build? | One shed uses 29 battens. Original grade (C24): 3 % of 500 sheds pass. Vibration + moisture: every shed passes. A floor on its own: with original grade (C24) 4 % of the floors of 6 joists have no joist over its limit; with vibration + moisture every floor, up to 15 joists (9.0 m). Five shed designs: Original grade (C24) passes in 62 to 79 % of the flat roofs, vibration + moisture in all |
 | 11 | `11_OtherModels` | Do other models recover more, and where does the prediction stop? | XGBoost 0.60 against 0.56 for the linear regression, with fewer zones in the right grade (65 % against 70 %); ridge, support vector regression and random forest 0.56. A measurement taken once per batten can reach 0.90 |
+| 12 | `12_Cantilever` | Does the grade hold when a batten overhangs its support? | Overhang 0.75 m, back span 1.05 m: the original grade (C24) puts 17 of 53 battens over their limit, the predicted grade none (largest 98 % of the limit). At 0.80 m, the longest overhang that passes on paper, the predicted grade has 3 over. A cantilevered floor of 15 joists in Alpaca4d, overhang 0.60 to 0.80 m: tips over the limit 0, 1, 3, 5, 8 of 15 with the original grade and 0, 0, 0, 0, 1 with the predicted grade; Alpaca4d and the notebook agree within 1.4 % |
 
 ### `09_DesignCheck`
 
@@ -76,22 +79,22 @@ Each batten on edge as a beam, span 1.8 m, sent to the use its grade allows (she
 
 Checks of the calculation: `scripts/opensees_check.py` runs the sample beams of `csv/design_check_alpaca.csv` in OpenSees, the solver Alpaca4d uses (within 0.08 % of the notebook, `csv/design_check_opensees.csv`); `grasshopper/09_design_check_alpaca.gh` is one batten as an Alpaca4d model.
 
-The counts are sensitive at the margin: shear deformation adds about 4.5 % to the deflection, and the floor's own weight (0.3 kN/m² from sourced layers, 0.4 before) changes it by about 5 %; with shear and 0.4 the counts were 24 over the limit for the C24 grading and 1 for vibration + moisture. `scripts/floor_bay_trial.py` is an earlier trial of load sharing between 6 battens tied by 22 mm boards (run without shear): tying them changes little.
+The counts are sensitive at the margin: shear deformation adds about 4.5 % to the deflection, and the floor's own weight (0.3 kN/m² from sourced layers, 0.4 before) changes it by about 5 %; with shear and 0.4 the counts were 24 over the limit for the original grade (C24) and 1 for vibration + moisture. `scripts/floor_bay_trial.py` is an earlier trial of load sharing between 6 battens tied by 22 mm boards (run without shear): tying them changes little.
 
 ### `10_Shed`
 
-Places the battens in one building and solves it as a whole in OpenSees: a shed 1.8 m × 3.0 m, 6 floor joists (need C24), 11 rafters and 12 studs (need C14), 29 of the 53 battens, each with its stiffness from the bending test; 500 random placements per way of grading. The model is `scripts/shed_check.py`, which the notebook imports. C24 grading (any batten anywhere): 3 % of the sheds pass, on average 2.3 of the 6 floor joists deflect over the limit. Vibration + moisture (graded C24 to the floor, graded C14 to roof and walls): every shed passes, the closest joist at 0.97 of the limit. Step 9 lets a floor on its own grow from 1 to 15 joists, 500 random floors per size: with C24 grading the share of floors with no joist over its limit falls from 61 % (1 joist) to 21 % (3), 4 % (6) and about 0 (10 and more); with vibration + moisture no floor has a joist over its limit up to 15 joists, where the battens graded C24 run out. Step 10 repeats the roof on five shed designs with the same rafter span and spacing (lean-to, long shed, double bay, open roof, gable roof at 27°), 500 placements each: C24 grading passes in 79, 69, 68, 62 and 100 % of them, vibration + moisture in all (`csv/shed_designs.csv`). Writes `csv/shed_check_*.csv` and `plots/design/10_*.png`.
+Places the battens in one building and solves it as a whole in OpenSees: a shed 1.8 m × 3.0 m, 6 floor joists (need C24), 11 rafters and 12 studs (need C14), 29 of the 53 battens, each with its stiffness from the bending test; 500 random placements per way of grading. The model is `scripts/shed_check.py`, which the notebook imports. Original grade (C24) (any batten anywhere): 3 % of the sheds pass, on average 2.3 of the 6 floor joists deflect over the limit. Vibration + moisture (graded C24 to the floor, graded C14 to roof and walls): every shed passes, the closest joist at 0.97 of the limit. Step 9 lets a floor on its own grow from 1 to 15 joists, 500 random floors per size: with original grade (C24) the share of floors with no joist over its limit falls from 61 % (1 joist) to 21 % (3), 4 % (6) and about 0 (10 and more); with vibration + moisture no floor has a joist over its limit up to 15 joists, where the battens graded C24 run out. Step 10 repeats the roof on five shed designs with the same rafter span and spacing (lean-to, long shed, double bay, open roof, gable roof at 27°), 500 placements each: Original grade (C24) passes in 79, 69, 68, 62 and 100 % of them, vibration + moisture in all (`csv/shed_designs.csv`). Writes `csv/shed_check_*.csv` and `plots/design/10_*.png`.
 
 ## Grasshopper files (Alpaca4d)
 
-Each file has a note panel saying what it is, the inputs in panels, and a panel with the expected deflection of every member. Alpaca4d needs OpenSees (Alpaca4d ▸ Settings ▸ Set OpenSees Executable) and the Rhino document in metres. Without a license Alpaca4d solves models of up to 50 elements. In the file names, `stamp` is the C24 grading.
+Each file has a note panel saying what it is, the inputs in panels, and a panel with the expected deflection of every member. Alpaca4d needs OpenSees (Alpaca4d ▸ Settings ▸ Set OpenSees Executable) and the Rhino document in metres. Without a license Alpaca4d solves models of up to 50 elements. In the file names, `stamp` is the original grade (C24).
 
 | File | What |
 |---|---|
 | `grasshopper/09_design_check_alpaca.gh` | One batten (36) as a floor joist, stiffness from the bending test |
-| `grasshopper/10_floor_stamp_beams_alpaca.gh` | A floor on its own, 12 joists, C24 grading |
+| `grasshopper/10_floor_stamp_beams_alpaca.gh` | A floor on its own, 12 joists, original grade (C24) |
 | `grasshopper/10_floor_vibration_moisture_beams_alpaca.gh` | A floor on its own, 12 joists, vibration + moisture |
-| `grasshopper/10_shed_stamp_alpaca.gh` | The typical shed, C24 grading |
+| `grasshopper/10_shed_stamp_alpaca.gh` | The typical shed, original grade (C24) |
 | `grasshopper/10_shed_vibration_moisture_alpaca.gh` | The typical shed, vibration + moisture |
 
 Expected values come from the same models solved in OpenSees: `csv/design_check_alpaca4d.csv`, `csv/shed_check_alpaca4d.csv`. Pictures from Rhino: `plots/design/09_alpaca_*.png` and `plots/design/10_alpaca_*.png`.
@@ -100,7 +103,7 @@ Expected values come from the same models solved in OpenSees: `csv/design_check_
 
 | Folder | What |
 |---|---|
-| `notebooks/` | One notebook per question, numbered 00 to 11 |
+| `notebooks/` | One notebook per question, numbered 00 to 12 |
 | `scripts/` | `download_data.py` (data from Zenodo), `extract_profiles.py` (CT profiles → tables), `knot_map.py` (photo knot map from the CT faces), `opensees_check.py`, `shed_check.py`, `floor_bay_trial.py` (OpenSees models), `measurement_panel.py` (what each measurement gives, drawn for one batten → `plots/measurements/`), `draw_icons.py` and `export_diagrams.py` (diagrams) |
 | `grasshopper/` | Alpaca4d models of the design check |
 | `diagrams/` | The methods diagram: `methods_design.mmd` (Mermaid source) → `methods_design.png`, with one icon per box from `icons/`. Export: `python -I -X utf8 scripts/export_diagrams.py` (needs Node.js) |

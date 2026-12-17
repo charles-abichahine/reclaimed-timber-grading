@@ -1,0 +1,63 @@
+{
+ "span_m": 1.8,
+ "spacing_m": {
+  "floor": 0.6,
+  "shed": 0.3
+ },
+ "ways": {
+  "C24 grading": {
+   "floor": {
+    "battens": 53,
+    "area_m2": 57.2,
+    "sound_m2": 35.6,
+    "over_the_limit_m2": 21.6,
+    "could_carry_a_floor": 0
+   },
+   "shed": {
+    "battens": 0,
+    "area_m2": 0.0,
+    "sound_m2": 0.0,
+    "over_the_limit_m2": 0.0,
+    "could_carry_a_floor": 0
+   },
+   "not_used": 0,
+   "sound_total_m2": 35.6
+  },
+  "Vibration + moisture": {
+   "floor": {
+    "battens": 15,
+    "area_m2": 16.2,
+    "sound_m2": 16.2,
+    "over_the_limit_m2": 0.0,
+    "could_carry_a_floor": 0
+   },
+   "shed": {
+    "battens": 37,
+    "area_m2": 20.0,
+    "sound_m2": 20.0,
+    "over_the_limit_m2": 0.0,
+    "could_carry_a_floor": 18
+   },
+   "not_used": 1,
+   "sound_total_m2": 36.2
+  },
+  "Bending test (reference)": {
+   "floor": {
+    "battens": 33,
+    "area_m2": 35.6,
+    "sound_m2": 35.6,
+    "over_the_limit_m2": 0.0,
+    "could_carry_a_floor": 0
+   },
+   "shed": {
+    "battens": 20,
+    "area_m2": 10.8,
+    "sound_m2": 10.8,
+    "over_the_limit_m2": 0.0,
+    "could_carry_a_floor": 0
+   },
+   "not_used": 0,
+   "sound_total_m2": 46.4
+  }
+ }
+}

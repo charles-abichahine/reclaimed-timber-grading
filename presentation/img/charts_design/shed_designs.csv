@@ -1,0 +1,11 @@
+design,title,size,rafters,studs,grading,placements,passing,most_rafters_over,worst_use_of_limit
+A,Lean-to shed,1.8 × 3.0 m,11,12,c24,500,396,1,1.0041
+A,Lean-to shed,1.8 × 3.0 m,11,12,vm,500,500,0,0.977
+B,Long shed,1.8 × 4.8 m,17,18,c24,500,344,1,1.0041
+B,Long shed,1.8 × 4.8 m,17,18,vm,500,500,0,0.977
+C,Double-bay shed,3.6 × 2.4 m,18,15,c24,500,339,1,1.0041
+C,Double-bay shed,3.6 × 2.4 m,18,15,vm,500,500,0,0.977
+D,Open roof,1.8 × 5.4 m,19,0,c24,500,308,1,1.0041
+D,Open roof,1.8 × 5.4 m,19,0,vm,500,500,0,0.977
+E,Gable roof,3.2 × 2.4 m,18,10,c24,500,500,0,0.8056
+E,Gable roof,3.2 × 2.4 m,18,10,vm,500,500,0,0.7843
